@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>修仙五域 · 3D 实时联机修仙爽游</title>
+<meta name="description" content="浏览器打开就能玩的 3D 实时联机修仙爽游：打怪爆装备、随机词缀、三技能连杀、九层渡劫、悟道三选一、离线收益、全服排行榜。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="修仙五域 · 3D 实时联机修仙爽游">
+<meta property="og:description" content="打怪爆装备、随机词缀、九层渡劫、悟道三选一。浏览器打开就能玩。">
+<meta property="og:image" content="https://d1v1l.github.io/xiuxian-wuyu/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1420'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='%23ffcf5c' font-family='serif'%3E道%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#070f1a;--bg2:#0c1a2c;--gold:#ffcf5c;--cyan:#7fd8ff;--text:#dff1ff;--muted:#8fa8c0;--line:rgba(127,216,255,.16)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+body{background:
+  radial-gradient(900px 480px at 82% -10%,rgba(127,216,255,.16),transparent 60%),
+  radial-gradient(760px 420px at 10% 110%,rgba(255,207,92,.12),transparent 60%),var(--bg)}
+a{color:var(--cyan);text-decoration:none}
+.wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+header{padding:26px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:2px;color:var(--gold);font-size:18px}
+.logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(145deg,#2a4a6a,#0d2038);border:1px solid var(--gold);display:grid;place-items:center;font-style:normal;font-size:15px;color:var(--gold)}
+nav a{color:var(--muted);font-size:14px;margin-left:18px}
+nav a:hover{color:var(--gold)}
+.hero{padding:54px 0 34px;display:grid;grid-template-columns:1.05fr .95fr;gap:38px;align-items:center}
+.tag{display:inline-block;font-size:12px;letter-spacing:2px;color:var(--gold);border:1px solid rgba(255,207,92,.45);border-radius:999px;padding:3px 12px;margin-bottom:14px}
+h1{font-size:46px;line-height:1.15;margin:0 0 12px;letter-spacing:3px;background:linear-gradient(180deg,#fff3cf,#ffcf5c 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:18px;color:var(--muted);margin:0 0 22px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:12px;font-weight:700;font-size:16px;letter-spacing:1px;transition:.15s}
+.btn.primary{background:linear-gradient(180deg,#ffd978,#f0b63e);color:#221600;box-shadow:0 8px 26px rgba(255,200,80,.28)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(255,200,80,.4)}
+.btn.ghost{border:1px solid var(--line);color:var(--text);background:rgba(127,216,255,.06)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.note{margin-top:12px;font-size:12px;color:var(--muted)}
+.shot{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg2);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.shot img{display:block;width:100%;height:auto}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px 0 8px}
+.card{background:linear-gradient(180deg,rgba(127,216,255,.07),rgba(127,216,255,.02));border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.card h3{margin:0 0 6px;font-size:16px;color:var(--gold);letter-spacing:1px}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+.sec{margin-top:42px}
+.sec h2{font-size:22px;letter-spacing:2px;color:var(--cyan);margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.sec h2:before{content:"";width:4px;height:20px;background:var(--gold);border-radius:2px;display:inline-block}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.step{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.step b{color:var(--gold);display:block;margin-bottom:4px;font-size:14px}
+.step span{font-size:13.5px;color:var(--muted)}
+pre{background:#050c15;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:13px;color:#b9d7ee}
+footer{margin:58px 0 36px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--muted);text-decoration:underline}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;padding-top:26px;gap:24px}
+  h1{font-size:34px}
+  .cards,.steps{grid-template-columns:1fr}
+  nav{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><i>道</i>修仙五域</div>
+    <nav>
+      <a href="#features">玩法</a>
+      <a href="#play">怎么玩</a>
+      <a href="https://github.com/d1v1l/xiuxian-wuyu">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <span class="tag">3D · 实时联机 · 打开即玩</span>
+      <h1>修仙五域</h1>
+      <p class="sub">打怪爆装备 · 随机词缀 · 三技能连杀 · 九层渡劫 · 悟道三选一。<br>不用下载，浏览器打开就能进服。</p>
+      <div class="cta">
+        <a class="btn primary" href="https://xiuxian-wuyu.app.workbuddy.host/?sharecode=H2WKFJOA5H" target="_blank" rel="noopener">立即试玩</a>
+        <a class="btn ghost" href="https://github.com/d1v1l/xiuxian-wuyu" target="_blank" rel="noopener">查看源码</a>
+      </div>
+      <div class="note">支持 PC / 手机横屏 · 自动战斗 · 免费游玩</div>
+    </div>
+    <div class="shot"><img src="./share.png" alt="修仙五域 游戏截图" loading="eager"></div>
+  </section>
+
+  <section class="cards" id="features">
+    <div class="card"><h3>随机词缀掉落</h3><p>5 档稀有度 × 8 种词缀，开箱有光柱、出神品全服播报，同一个箱子永远不会开出同一件。</p></div>
+    <div class="card"><h3>三技能连杀</h3><p>裂空斩 / 旋风斩 / 万剑归宗，暴击大字、连杀播报、击杀充能大招，越杀越快。</p></div>
+    <div class="card"><h3>九层渡劫</h3><p>小境界自动突破，大境圆满才渡劫：3~9 道天雷劈下，成功三选一悟道改流派。</p></div>
+    <div class="card"><h3>离线也变强</h3><p>下线照样攒修为、材料与灵石，上线一键领取（离线 4 小时封顶）。</p></div>
+    <div class="card"><h3>实时联机</h3><p>同图可见其他道友，全服事件、妖潮、天降宝箱、全服排行榜。</p></div>
+    <div class="card"><h3>零依赖架构</h3><p>自家 Node 服务端（原生 HTTP + WebSocket）、Three.js 前端、CC0 骨骼角色。</p></div>
+  </section>
+
+  <section class="sec" id="play">
+    <h2>怎么玩</h2>
+    <div class="steps">
+      <div class="step"><b>① 移动</b><span>手机左下摇杆，PC 用 WASD / 方向键。角色自动攻击最近的怪，走近宝箱自动开箱。</span></div>
+      <div class="step"><b>② 变强</b><span>背包 → 装备 → 一键穿戴最强；炼丹、法器、灵宠逐层解锁。经验满自动升小境界。</span></div>
+      <div class="step"><b>③ 渡劫</b><span>到第 9 层点角色面板「渡劫」，成功后三选一悟道：攻 / 防 / 吸血 / 冷却 / 分身等 12 种构筑。</span></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>自己开一个服</h2>
+    <p style="color:var(--muted);margin:0 0 12px">仓库是完整可运行代码，零第三方依赖，一条命令启动：</p>
+    <pre>git clone https://github.com/d1v1l/xiuxian-wuyu.git
+cd xiuxian-wuyu
+npm start          # 默认 http://127.0.0.1:17866
+
+# 云平台：有 PORT 环境变量会自动绑定 0.0.0.0（Render / Railway / Fly.io 已配好配置文件）</pre>
+  </section>
+
+  <footer>
+    <div>修仙五域 · 浏览器即玩的修仙爽游 · <a href="https://github.com/d1v1l/xiuxian-wuyu/releases/tag/v0.1.0">v0.1.0 测试版</a></div>
+    <div><a href="https://github.com/d1v1l/xiuxian-wuyu">github.com/d1v1l/xiuxian-wuyu</a></div>
+  </footer>
+</div>
+</body>
+</html>
