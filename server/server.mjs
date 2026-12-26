@@ -282,8 +282,8 @@ function ensureSpawns(mapId, realm, kind = 'monster', want = 0) {
   const here = [...players.values()].filter(p => p.map === mapId && !p.dead);
   const count = want || (kind === 'pet' ? CFG.world.petBase
     : clamp(CFG.world.mobBase + here.length * CFG.world.mobPerPlayer, CFG.world.mobBase, CFG.world.mobMax));
-  // 密度按「整张地图」统计，不按境界分桶：同一张主域可能同时有多个境界的玩家，分桶会导致怪量翻倍
-  const live = arr.filter(m => m.map === mapId && m.hp > 0);
+  // 怪物密度按「整张地图」统计（分境界会导致怪量翻倍）；灵宠按境界各自保底 4 只，否则低境界玩家在同图抓不到可抓的宠
+  const live = arr.filter(m => m.map === mapId && m.hp > 0 && (kind !== 'pet' || m.realm === realm));
   const eliteHave = live.filter(m => m.elite).length;
   for (let i = live.length; i < count; i++) {
     const anchor = here.length ? here[i % here.length] : { x: CX, y: CY };
