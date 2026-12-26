@@ -1,0 +1,5 @@
+node_modules/
+staging/glb-tools/node_modules/
+server/data/
+*.log
+docs/runtime-shot.png

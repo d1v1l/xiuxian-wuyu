@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>修仙五域 · 3D 实时联机修仙爽游</title>
+<meta name="description" content="打怪爆装备、开箱抽词缀、渡劫三选一悟道、灵宠法器全养成，自动战斗一键开玩。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="修仙五域 · 3D 实时联机修仙爽游">
+<meta property="og:description" content="打怪爆装备、开箱抽词缀、渡劫三选一悟道，打开就能玩。">
+<meta property="og:image" content="./assets/original/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="修仙五域 · 3D 实时联机修仙爽游">
+<meta name="twitter:description" content="打怪爆装备、开箱抽词缀、渡劫三选一悟道，打开就能玩。">
+<meta name="twitter:image" content="./assets/original/share.png">
+<style>
+:root{--glass:rgba(10,20,30,.86);--line:rgba(140,205,240,.32);--txt:#e9f4fb;--mut:#8fa9bc;--cyan:#7fd8ff;--gold:#f0d38a;--red:#ff8b94}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0c141d;color:var(--txt);font:13px/1.45 -apple-system,"Microsoft YaHei",sans-serif;touch-action:none}
+#cv{display:block;width:100%;height:100%}
+.hud{position:absolute;pointer-events:none}.hud>*{pointer-events:auto}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:8px 12px;backdrop-filter:blur(8px);box-shadow:0 4px 20px rgba(0,0,0,.25)}
+#top{top:8px;left:8px;right:8px;display:flex;gap:7px;align-items:flex-start;flex-wrap:nowrap}
+#top>button{white-space:nowrap;flex:0 0 auto}
+#role{min-width:212px;flex:0 0 auto}
+#role .name{font-size:14px;font-weight:600;color:#fff;display:flex;gap:6px;align-items:center}
+#role .name b{color:var(--gold)}#role .sub{font-size:11px;color:var(--mut);margin-top:2px}
+.bar{height:5px;background:rgba(255,255,255,.1);border-radius:4px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;transition:width .18s}
+#hpBar{background:linear-gradient(90deg,#48b98a,#8ef2c6)}#expBar{background:linear-gradient(90deg,#4b9fe8,#8ee0ff)}
+button{background:rgba(26,48,68,.9);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer;transition:.12s}
+button:hover{border-color:var(--cyan);background:rgba(38,70,98,.95)}
+button.primary{background:linear-gradient(180deg,#3f8fd8,#24609c);border-color:#8ee0ff;color:#fff;font-weight:600}
+button.gold{border-color:var(--gold);color:var(--gold);background:rgba(70,55,25,.85)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.badge{display:inline-block;min-width:16px;height:16px;line-height:16px;padding:0 4px;border-radius:8px;background:#d9534f;color:#fff;font-size:10px;text-align:center;margin-left:4px}
+#trib{display:none;width:100%;margin-top:6px;padding:4px 8px;font-size:12px;border-color:var(--gold);color:var(--gold);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 14px rgba(240,211,138,.55)}}
+#event{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:rgba(18,34,50,.94);border:1px solid rgba(127,216,255,.55);
+  color:#d6f2ff;padding:6px 18px;border-radius:22px;display:none;white-space:nowrap;backdrop-filter:blur(6px);font-size:12px}
+#toast{position:absolute;left:50%;bottom:136px;transform:translateX(-50%);background:rgba(10,20,30,.95);border:1px solid var(--line);padding:8px 16px;border-radius:8px;display:none;white-space:nowrap;color:var(--cyan);z-index:4;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+#online{position:absolute;left:12px;bottom:168px;font-size:11px;color:var(--mut);text-shadow:0 1px 3px #000}
+#quest{position:absolute;left:10px;top:100px;font-size:11px;color:#cfe8f8;max-width:230px;line-height:1.7}
+#quest .qt{color:var(--gold);font-weight:600}
+#drawer{position:absolute;right:10px;top:66px;width:300px;max-height:74vh;overflow:auto;display:none;z-index:4}
+#drawer h4{margin:0 0 6px;font-size:13px;color:var(--gold);display:flex;justify-content:space-between;align-items:center}
+.tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{padding:4px 8px;font-size:11px;border-radius:6px}
+.tabs button.on{background:linear-gradient(180deg,#3f8fd8,#24609c);border-color:#8ee0ff;color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid rgba(255,255,255,.08);padding:5px 0;flex-wrap:wrap}
+.row small{color:var(--mut)}.row b{color:#fff;font-weight:600}
+.row button{padding:3px 7px;font-size:11px;border-radius:6px}
+.sec{margin:8px 0 4px;color:var(--gold);font-size:12px;font-weight:600}
+select,input{background:#0e1822;border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:5px 8px;outline:none;font:inherit}
+#joy{position:absolute;left:22px;bottom:22px;width:132px;height:132px;border-radius:50%;
+  background:radial-gradient(circle,rgba(90,170,220,.16),rgba(18,34,48,.55));border:1px solid rgba(140,205,240,.4)}
+#knob{position:absolute;left:41px;top:41px;width:50px;height:50px;border-radius:50%;
+  background:radial-gradient(circle,#a8e4ff,#4c9fe0);border:1px solid #dff6ff;box-shadow:0 0 14px rgba(127,216,255,.5)}
+#btns{position:absolute;right:18px;bottom:18px;display:grid;grid-template-columns:repeat(3,58px);gap:8px}
+#btns button{width:58px;height:58px;border-radius:50%;font-size:11px;padding:0;display:grid;place-items:center;text-align:center;background:rgba(18,38,56,.9)}
+#btns button.big{background:linear-gradient(180deg,#3f8fd8,#24609c);border-color:#8ee0ff}
+#btns button.cd{opacity:.55}
+#dmgLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:5;background:#fff;transition:opacity .12s}
+.dmg{position:absolute;font-weight:700;font-size:15px;color:#c9f2ff;text-shadow:0 1px 4px #000,0 0 8px #4dc6ff;transition:transform .6s,opacity .6s}
+.dmg.crit{color:var(--gold);font-size:19px;text-shadow:0 1px 4px #000,0 0 10px #f0d38a}
+.dmg.hurt{color:var(--red);text-shadow:0 1px 4px #000,0 0 8px #ff6b78}
+.dmg.heal{color:#6ee7b7;text-shadow:0 1px 4px #000,0 0 8px #48b98a}
+#minimap{position:absolute;right:12px;bottom:222px;border-radius:8px;background:rgba(10,20,30,.7);border:1px solid var(--line);pointer-events:none}
+#arrow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;color:var(--gold);text-shadow:0 0 10px #000;display:none;pointer-events:none}
+#login{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(28,60,84,.94),rgba(6,12,18,.98));display:grid;place-items:center;z-index:8}
+#login .card{width:380px;max-width:92vw;background:rgba(14,25,36,.95);border:1px solid rgba(127,216,255,.4);border-radius:16px;padding:26px;box-shadow:0 0 50px rgba(70,160,220,.18)}
+#login h2{margin:0 0 4px;color:var(--gold);font-size:23px;letter-spacing:2px}
+#login .tip{font-size:11px;color:var(--mut);margin-bottom:14px}
+.cls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}.cls button{padding:10px}
+.cls button.on{background:linear-gradient(180deg,#3f8fd8,#24609c);border-color:#8ee0ff;color:#fff}
+#death{position:absolute;inset:0;background:rgba(20,4,8,.78);display:none;grid-place-items:center;place-items:center;z-index:7;backdrop-filter:blur(3px)}
+#death .card{text-align:center;background:rgba(30,12,18,.95);border:1px solid rgba(255,139,148,.5);border-radius:14px;padding:26px 34px}
+#death h3{margin:0 0 8px;color:var(--red);font-size:20px}
+#perf{position:absolute;left:12px;bottom:200px;font:10px/1.4 Consolas,monospace;color:#9fe8ff;background:rgba(8,16,24,.7);border:1px solid var(--line);border-radius:6px;padding:4px 7px;display:none;pointer-events:none;z-index:4}
+#note{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font-size:10px;color:#ffd98a;opacity:.65;pointer-events:none;white-space:nowrap;z-index:3}
+#tipRotate{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(10,20,30,.9);border:1px solid var(--gold);
+  color:var(--gold);padding:10px 18px;border-radius:10px;font-size:12px;pointer-events:none;z-index:6}
+#combo{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(1);font-weight:800;font-size:34px;color:#ffd166;
+  text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 22px rgba(255,180,60,.75);opacity:0;transition:opacity .25s,transform .12s;pointer-events:none;z-index:6;letter-spacing:2px}
+#combo small{display:block;font-size:13px;color:#ffe9b0;letter-spacing:1px;font-weight:600}
+#combo.pop{transform:translate(-50%,-50%) scale(1.18)}
+#announce{position:absolute;left:50%;top:112px;transform:translateX(-50%);max-width:86vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(90deg,rgba(60,40,10,.92),rgba(90,60,18,.95),rgba(60,40,10,.92));border:1px solid #ffcf5c;color:#ffe9b0;
+  padding:7px 22px;border-radius:8px;font-size:13px;font-weight:600;display:none;z-index:5;box-shadow:0 0 24px rgba(255,200,80,.35);pointer-events:none}
+#btns button{position:relative;overflow:hidden}
+#btns button .cdmask{position:absolute;inset:0;background:rgba(4,10,16,.72);border-radius:50%;display:none;place-items:center;font-size:15px;font-weight:700;color:#ffe9b0}
+#btns button.cd .cdmask{display:grid}
+#btns button.ult{border-color:#ffcf5c;background:radial-gradient(circle at 50% 40%,#7a4a12,#3a2208)}
+#toast.rare{border-color:#5aa9ff;color:#bfe0ff}
+#toast.epic{border-color:#b98cff;color:#e2d0ff}
+#toast.legend{border-color:#ffcf5c;color:#ffe9b0;box-shadow:0 0 26px rgba(255,200,80,.5)}
+.row .rar{font-weight:700}
+.row .aff{color:#9fd8b8;font-size:11px}
+.row .aff b{color:#ffd166;font-weight:600}
+#dmgLayer .dmg.critbig{font-size:24px;color:#ffcf5c}
+#dmgLayer .dmg.combo{color:#ff9f6b}
+#perkModal,#offlineModal{position:absolute;inset:0;background:rgba(4,10,16,.8);display:none;place-items:center;z-index:9;backdrop-filter:blur(4px)}
+.pm-card{width:660px;max-width:94vw;background:linear-gradient(180deg,rgba(26,42,60,.98),rgba(12,22,34,.98));border:1px solid #ffcf5c;
+  border-radius:16px;padding:22px 26px;text-align:center;box-shadow:0 0 60px rgba(255,200,80,.25)}
+.pm-card h3{margin:0 0 6px;color:#ffcf5c;font-size:20px;letter-spacing:3px}
+.pm-card p{margin:0 0 16px;color:#9fb6c8;font-size:12px}
+.pm-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pm-opt{background:rgba(20,36,52,.95);border:1px solid rgba(140,205,240,.35);border-radius:12px;padding:18px 10px;cursor:pointer;transition:.15s}
+.pm-opt:hover{border-color:#ffcf5c;transform:translateY(-3px);box-shadow:0 6px 22px rgba(255,200,80,.25)}
+.pm-opt b{display:block;color:#fff;font-size:16px;margin-bottom:8px;letter-spacing:1px}
+.pm-opt span{color:#8fd8b0;font-size:14px}
+.pm-opt small{display:block;margin-top:10px;color:#8fa9bc;font-size:11px}
+#rPower{color:#ffcf5c;font-weight:700;letter-spacing:.5px}
+#combo.t2{color:#ffb347}#combo.t3{color:#ff8a5b}#combo.t4{color:#ff5c7a;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 26px rgba(255,60,110,.9)}
+#combo.t5{color:#ff3b6b;font-size:40px;text-shadow:0 2px 14px #000,0 0 34px rgba(255,40,90,1)}
+#btns button.locked{opacity:.45;filter:grayscale(.7)}
+#bossBar{position:absolute;left:50%;top:58px;transform:translateX(-50%);width:min(420px,70vw);display:none;z-index:4;pointer-events:none}
+#bossBar .bb-name{font-size:12px;color:#ffcf5c;text-align:center;text-shadow:0 1px 3px #000;margin-bottom:3px;letter-spacing:1px}
+#bossBar .bb-track{height:9px;background:rgba(10,16,24,.85);border:1px solid rgba(255,207,92,.55);border-radius:5px;overflow:hidden}
+#bossBar .bb-track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff7a5c,#ffcf5c);transition:width .15s}
+@media (orientation:portrait){#tipRotate{display:block}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud" id="top">
+  <div class="panel" id="role">
+    <div class="name"><b id="rName">道友</b> <span id="rClass"></span> <span id="rRealm"></span></div>
+    <div class="sub" id="rPower"></div>
+    <div class="sub" id="rStat"></div>
+    <div class="bar"><i id="hpBar" style="width:100%"></i></div>
+    <div class="bar"><i id="expBar" style="width:0%"></i></div>
+    <button id="trib" class="primary">渡劫</button>
+  </div>
+  <button id="mapBtn">地图</button>
+  <button id="questBtn">任务<span class="badge" id="taskBadge" style="display:none">0</span></button>
+  <button id="bagBtn">背包 · 养成</button>
+  <button id="autoBtn">自动战斗: 开</button>
+  <button id="soundBtn">音效: 开</button>
+</div>
+<div id="event" class="hud"></div>
+<div id="combo"></div>
+<div id="announce"></div>
+<div id="bossBar"><div class="bb-name"></div><div class="bb-track"><i></i></div></div>
+<div id="quest" class="hud panel"></div>
+<div id="toast" class="hud"></div>
+<div id="online" class="hud">在线 0</div><div id="perf">FPS -- · calls -- · tris --</div>
+<div id="dmgLayer"></div><div id="flash"></div>
+<div id="arrow">▲</div>
+<canvas id="minimap" width="120" height="72"></canvas>
+<div class="hud" id="drawer"><div class="panel"><h4><span id="drawerTitle">背包与养成</span><button id="closeDrawer" style="padding:2px 7px">✕</button></h4>
+  <div class="tabs" id="tabs"></div><div id="drawerBody"></div></div></div>
+<div class="hud" id="joy"><div id="knob"></div></div>
+<div class="hud" id="btns">
+  <button id="bAtk">普攻<br><small>空格</small></button>
+  <button id="bSkill">裂空斩<br><small>E</small></button>
+  <button id="bWhirl">旋风斩<br><small>X</small></button>
+  <button id="bUlt" class="big ult">万剑归宗<br><small>C</small></button>
+  <button id="bPill">丹药<br><small>Q</small></button>
+  <button id="bArtifact">法器<br><small>R</small></button>
+  <button id="bCapture">抓宠<br><small>F</small></button>
+  <button id="bPet">宠物<br><small>T</small></button>
+</div>
+<div id="login"><div class="card">
+  <h2>修仙五域 · 3D</h2>
+  <div class="tip" id="loginTip">原创程序化 3D 建模 · 零外部素材 · 实时联机 · 自动存档</div>
+  <input id="inName" placeholder="道号" value="道友" style="width:100%;margin-bottom:10px">
+  <div class="cls" id="clsBox"></div>
+  <div class="tip" id="clsDesc" style="margin:-6px 0 12px;color:#9fe0ff"></div>
+  <button class="primary" id="startBtn" style="width:100%">踏入修仙界</button>
+  <div class="tip" style="margin-top:12px">左摇杆 / WASD 移动 · 自动战斗默认开启 · 大境突破三选一悟道 · 离线也有收益</div>
+  <div class="tip" style="margin-top:6px;opacity:.7">适龄提示 12+ · 本游戏无付费内容 · 健康游戏忠告：抵制不良游戏，拒绝盗版游戏</div>
+</div></div>
+<div id="death"><div class="card"><h3>道陨身死</h3><p id="deathBy" style="color:#d8b8bd;font-size:12px"></p>
+  <button class="primary" id="revivePillBtn">用复活丹复活</button>
+  <button id="respawnBtn" style="margin-left:8px">回城复活</button>
+  <p style="font-size:11px;color:#9b8288;margin-top:8px">不掉落装备 · 8 秒后自动回城</p></div></div>
+<div id="perkModal"><div class="pm-card">
+  <h3>悟 道 · 三 选 一</h3>
+  <p>大境突破，天道降下三道机缘，择其一永世受用</p>
+  <div class="pm-opts" id="pmOpts"></div>
+</div></div>
+<div id="offlineModal"><div class="pm-card" style="width:420px">
+  <h3>闭 关 所 得</h3>
+  <p id="offText"></p>
+  <button class="primary" id="offClaim">领取</button>
+  <button class="gold" id="offClaim2" style="margin-left:10px">双倍领取（广告位）</button>
+</div></div>
+<div id="note">原创 3D 程序化建模 · 无第三方模型与贴图 · 服务端权威结算</div>
+<div id="tipRotate">建议横屏体验 · 旋转设备或拉宽窗口</div>
+<script type="module" src="./models3d.js"></script>
+<script type="module" src="./tribulation.js"></script>
+<script type="module" src="./audio.js"></script>
+<script type="module" src="./models-glb.js"></script>
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+const $=id=>document.getElementById(id);
+let ws,me=null,self=null,cfg=null,taskList=[],state={players:[],monsters:[],boxes:[],pets:[],event:null,aiText:'',now:Date.now()};
+let selCls='sword',auto=true,joy={x:0,y:0,active:false},keys={},toastTimer=null,attackT=0,hitStop=0,shake=0,hurtFlash=0,selfFlash=0;
+let drawerTab='bag',lastBoxIds=new Set(),autoBoxCd=0;
+let comboCount=0,comboTimer=0,comboTimer2=null,localCd={slash:0,whirl:0,ult:0},rankList=[],announceT=null;
+let lastPower=0,offlineShown=false,perkOpen=false;
+const SKILL_CD={slash:4000,whirl:8000,ult:30000};
+const sfx=n=>{if(globalThis.SFX)SFX.play(n);};
+const SLOTS=['head','shoulder','belly','leg','weapon'];
+const CLS={sword:'剑修',mage:'法修',stone:'石修',team:'团修'};
+const SLOTN={head:'头冠',shoulder:'肩甲',belly:'法袍',leg:'战靴',weapon:'兵器'};
+const TOKEN_KEY='xiuxian_token_v2';
+const realmOf=lv=>Math.floor(lv/9),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const X=x=>(x-2400)/100, Z=y=>(y-1600)/100;
+const send=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));};
+function toast(t,cls){const el=$('toast');el.className='hud '+(cls||'');el.textContent=t;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2300);}
+function expTotal(n){if(!cfg)return 1e9;
+  const base=cfg.expBase||100,ratio=cfg.expRealmRatio||1.45,mul=cfg.expLevelMul||3,step=cfg.expSubStep||0.2;
+  let sum=0;for(let i=0;i<n;i++)sum+=Math.round(base*Math.pow(ratio,Math.floor(i/9))*mul*(1+step*(i%9)));return sum;}
+function realmName(lv){return cfg?cfg.realms[realmOf(lv)]+(lv%9+1)+'层':'';}
+function meObj(){return state.players.find(p=>p.id===me);}
+
+// ---- 渲染器与光照 ----
+const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();window.__scene=scene;
+const camera=new THREE.PerspectiveCamera(40,1,.1,120);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+scene.add(new THREE.HemisphereLight(0xe4f6ff,0x1c3b4e,1.3));
+const sun=new THREE.DirectionalLight(0xfff6e6,1.75);sun.position.set(6,12,8);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;
+sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;scene.add(sun);
+const rim=new THREE.DirectionalLight(0x7fd8ff,1.0);rim.position.set(-7,5,-6);scene.add(rim);
+let world=null,curMap=-1;
+const entityMap=new Map();
+const boxMgr=G3D.makeBoxManager(scene);
+function syncWorld(mapId){
+  if(mapId===curMap)return;curMap=mapId;
+  if(world)world.dispose();
+  world=G3D.makeWorld(scene,mapId,cfg?.obstacles?.[mapId]||[],cfg?.landmarks?.[mapId]||[]);
+  for(const [,e] of entityMap)scene.remove(e.root);
+  entityMap.clear();
+  const pal=G3D.MAP_PALETTE[mapId]||G3D.MAP_PALETTE[0];
+  rim.color.setHex(pal.accent);
+}
+function getEntity(key,make){let e=entityMap.get(key);if(!e){e=make();scene.add(e.root);entityMap.set(key,e);}return e;}
+const _tmpV=new THREE.Vector3();
+let frameDt=.016;
+function setPos(e,x,z){
+  if(!e.inited){e.root.position.set(x,0,z);e.inited=true;}
+  else e.root.position.lerp(_tmpV.set(x,0,z),1-Math.exp(-22*frameDt));
+}
+function disposeEntity(e){
+  // GLB 实体的几何体与纹理是跨实例共享的缓存，绝不能 dispose，只回收本实例克隆出的材质
+  if(e.glb){
+    e.root.traverse(o=>{
+      if(o.isMesh||o.isSkinnedMesh){ if(o.material&&o.material.__cloned) o.material.dispose(); }
+    });
+    if(e.label){e.label.material?.map?.dispose?.();e.label.material?.dispose?.();}
+    return;
+  }
+  e.root.traverse(o=>{
+    if(o.geometry)o.geometry.dispose();
+    if(o.isSprite){if(o.material?.map)o.material.map.dispose();o.material?.dispose();}
+  });}
+function syncEntities(){
+  const alive=new Set();
+  for(const o of state.players){
+    if(o.map!==curMap)continue;
+    const lookKey=[o.equipTier,o.plusAvg,o.weapon].join('|');
+    const hkey=G3DM.heroKey(o.cls);
+    const oldP=entityMap.get('p_'+o.id);
+    // 换装 / GLB 模型就绪后重建实体（先程序化占位，模型到位即替换）
+    if(oldP&&(oldP.lookKey!==lookKey||(!oldP.glb&&G3DM.isReady(hkey)))){
+      scene.remove(oldP.root);disposeEntity(oldP);entityMap.delete('p_'+o.id);
+    }
+    const e=getEntity('p_'+o.id,()=>{
+      let h=G3DM.makeHero(o.cls,{equipTier:o.equipTier,plusAvg:o.plusAvg,weapon:o.weapon});
+      if(!h){h=G3D.makeHero(o.cls,{equipTier:o.equipTier,plusAvg:o.plusAvg,weapon:o.weapon});h.root.scale.setScalar(.82);}
+      h.label=G3D.makeLabel(o.name+(o.id===me?'(你)':''),o.id===me?'#7fd8ff':'#e9f4fb');
+      h.label.position.y=2.05;h.root.add(h.label);h.lookKey=lookKey;return h;});
+    setPos(e,X(o.x),Z(o.y));
+    e.root.rotation.y=o.id===me&&pFacing!=null?pFacing:(Math.atan2(o.x-(e.lastX??o.x),o.y-(e.lastY??o.y))||e.root.rotation.y);
+    e.lastX=o.x;e.lastY=o.y;e.glowLv=o.glow?o.glow.level:0;e.flyAura=o.flyAura;
+    if(e.label&&e.label.setHp)e.label.setHp(o.hp/Math.max(1,o.maxHp));
+    alive.add('p_'+o.id);
+    // 出战宠物：真实出现的东方龙，跟随主人
+    if(o.petCompanion){
+      const cp=o.petCompanion, ck='comp_'+o.id;
+      const ce=getEntity(ck,()=>{
+        const d=G3D.makeDragon(cp.realm);
+        d.label=G3D.makeLabel('灵宠·'+cp.name,'#7fd8ff');
+        d.label.position.y=2.8;d.root.add(d.label);return d;});
+      setPos(ce,X(cp.x),Z(cp.y));
+      ce.root.rotation.y=Math.atan2(-(o.y-cp.y),o.x-cp.x);
+      alive.add(ck);
+    }
+  }
+  for(const o of [...state.monsters,...state.pets]){
+    if(o.map!==curMap||o.hp<=0)continue;
+    const key=o.kind==='pet'?'pet_'+o.id:'m_'+o.id;
+    const mkey=o.kind==='monster'?G3DM.monsterKey(o.map):null;
+    const oldM=entityMap.get(key);
+    if(oldM&&mkey&&!oldM.glb&&G3DM.isReady(mkey)){scene.remove(oldM.root);disposeEntity(oldM);entityMap.delete(key);}
+    const e=getEntity(key,()=>{
+      let c=o.kind==='monster'?G3DM.makeMonster(o.map,o.elite,o.realm):null;
+      if(!c)c=G3D.makeCreature(o.kind,o.realm,o.form,o.elite);
+      c.label=G3D.makeLabel(o.name,o.kind==='pet'?'#7fd8ff':o.elite?'#f0d38a':'#ffd0a0');
+      c.label.position.y=1.65;c.root.add(c.label);c.elite=!!o.elite;return c;});
+    setPos(e,X(o.x),Z(o.y));
+    e.root.rotation.y=Math.atan2(o.x-(e.lastX??o.x),o.y-(e.lastY??o.y))||e.root.rotation.y;
+    e.lastX=o.x;e.lastY=o.y;
+    if(e.label&&e.label.setHp)e.label.setHp(o.hp/Math.max(1,o.maxHp));
+    alive.add(key);
+  }
+  boxMgr.update(state.boxes.filter(b=>b.map===curMap), t);
+  // 客户端视觉兜底：网络抖动导致贴脸时局部推离
+  const plist=[...state.players].filter(o=>o.map===curMap&&!o.dead);
+  const mobs=[...state.monsters,...state.pets];
+  for(const p of plist){
+    const pe=entityMap.get('p_'+p.id);if(!pe)continue;
+    for(const o of mobs){
+      if(o.map!==curMap||o.hp<=0)continue;
+      const me2=entityMap.get((o.kind==='pet'?'pet_':'m_')+o.id);if(!me2)continue;
+      let dx=me2.root.position.x-pe.root.position.x, dz=me2.root.position.z-pe.root.position.z;
+      let d=Math.hypot(dx,dz)||.001,min=.86;
+      if(d<min){const push=(min-d)*.5,nx=dx/d,nz=dz/d;
+        pe.root.position.x-=nx*push;pe.root.position.z-=nz*push;
+        me2.root.position.x+=nx*push;me2.root.position.z+=nz*push;}
+    }
+  }
+  // 名字牌密度控制：仅显示最近 6 只怪，避免怪群扎堆时文字糊成一片（Boss/宠物/玩家始终显示）
+  const selfE=entityMap.get('p_'+me);
+  if(selfE){
+    const ref=selfE.root.position;
+    [...entityMap.entries()].filter(([k,e])=>k.startsWith('m_')&&e.label&&!e.elite)
+      .sort((a,b)=>a[1].root.position.distanceToSquared(ref)-b[1].root.position.distanceToSquared(ref))
+      .forEach(([k,e],i)=>{e.label.visible=i<6;});
+  }
+  for(const [k,e] of entityMap) if(!alive.has(k)){scene.remove(e.root);disposeEntity(e);entityMap.delete(k);}
+}
+
+// ---- 特效层 ----
+const slashRing=new THREE.Mesh(new THREE.TorusGeometry(.75,.035,8,48),
+  new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+slashRing.rotation.x=Math.PI/2;scene.add(slashRing);
+const eventPillar=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,8,24,1,true),
+  new THREE.MeshBasicMaterial({color:0xf0d38a,transparent:true,opacity:.16,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+eventPillar.position.set(0,4,0);eventPillar.visible=false;scene.add(eventPillar);
+const springRing=new THREE.Mesh(new THREE.RingGeometry(1.4,1.7,48),
+  new THREE.MeshBasicMaterial({color:0x6ee7b7,transparent:true,opacity:.35,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+springRing.rotation.x=-Math.PI/2;springRing.position.set(0,.03,0);springRing.visible=false;scene.add(springRing);
+// 掉落光柱池：稀有及以上装备开箱时在角色脚下升起对应稀有度颜色的光柱
+const lootBeams=[];
+for(let i=0;i<6;i++){
+  const bm=new THREE.Mesh(new THREE.CylinderGeometry(.32,.5,7,10,1,true),
+    new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  bm.visible=false;scene.add(bm);lootBeams.push({mesh:bm,t:0});
+}
+function spawnBeam(wx,wy,color){
+  const b=lootBeams.find(x=>x.t<=0)||lootBeams[0];
+  b.t=1;b.mesh.visible=true;b.mesh.material.color.set(color||'#ffffff');b.mesh.position.set(X(wx),3.5,Z(wy));
+}
+const mm=$('minimap'),mmc=mm.getContext('2d');
+const dmgLayer=$('dmgLayer');
+function floatText(txt,wx,wy,cls){
+  const v=new THREE.Vector3(X(wx),1.7,Z(wy)).project(camera);
+  if(v.z>1)return;
+  const sx=(v.x*.5+.5)*innerWidth, sy=(-v.y*.5+.5)*innerHeight;
+  const d=document.createElement('div');d.className='dmg '+(cls||'');d.textContent=txt;
+  d.style.left=sx+'px';d.style.top=sy+'px';dmgLayer.appendChild(d);
+  requestAnimationFrame(()=>{d.style.transform='translateY(-38px)';d.style.opacity='0';});
+  setTimeout(()=>d.remove(),620);
+}
+
+// ---- 死亡爆裂粒子池（击杀反馈） ----
+const PART_N=240;
+const partPos=new Float32Array(PART_N*3), partVel=new Float32Array(PART_N*3), partLife=new Float32Array(PART_N);
+for(let i=0;i<PART_N;i++){partPos[i*3+1]=-999;}
+const partGeo=new THREE.BufferGeometry();
+partGeo.setAttribute('position',new THREE.BufferAttribute(partPos,3));
+const particles=new THREE.Points(partGeo,new THREE.PointsMaterial({color:0xffd38a,size:.17,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));
+particles.frustumCulled=false;scene.add(particles);
+let partIdx=0;
+function spawnBurst(wx,wy,color,n){n=n||14;const c=new THREE.Color(color||0xffd38a);particles.material.color.copy(c);
+  for(let i=0;i<n;i++){const k=partIdx++%PART_N,x=X(wx),z=Z(wy);
+    partPos[k*3]=x;partPos[k*3+1]=.7+Math.random()*.7;partPos[k*3+2]=z;
+    const a=Math.random()*6.283,sp=1.4+Math.random()*2.8;
+    partVel[k*3]=Math.cos(a)*sp;partVel[k*3+1]=1.5+Math.random()*2.4;partVel[k*3+2]=Math.sin(a)*sp;
+    partLife[k]=.45+Math.random()*.4;}}
+
+// ---- 伤害数字合并：同一目标 320ms 内累加，避免刷屏 ----
+const dmgPool=new Map();
+function floatHit(tid,dmg,crit,wx,wy){
+  const now=performance.now();
+  let rec=dmgPool.get(tid);
+  if(rec&&now-rec.t<320&&rec.el&&rec.el.parentNode){
+    rec.total+=dmg;rec.t=now;rec.crit=rec.crit||crit;
+    rec.el.textContent=(rec.crit?'暴击 ':'')+rec.total;rec.el.className='dmg '+(rec.crit?'critbig':'');
+    const v=new THREE.Vector3(X(wx),1.9,Z(wy)).project(camera);
+    if(v.z<1){rec.el.style.left=((v.x*.5+.5)*innerWidth)+'px';rec.el.style.top=((-v.y*.5+.5)*innerHeight)+'px';}
+    return;
+  }
+  const v=new THREE.Vector3(X(wx),1.7,Z(wy)).project(camera);
+  if(v.z>1)return;
+  const d=document.createElement('div');
+  d.className='dmg '+(crit?'critbig':'');
+  d.textContent=(crit?'暴击 ':'')+dmg;
+  d.style.left=((v.x*.5+.5)*innerWidth)+'px';d.style.top=((-v.y*.5+.5)*innerHeight)+'px';
+  dmgLayer.appendChild(d);
+  requestAnimationFrame(()=>{d.style.transform='translateY(-42px)';d.style.opacity='0';});
+  setTimeout(()=>{d.remove();dmgPool.delete(tid);},640);
+  dmgPool.set(tid,{el:d,total:dmg,crit:!!crit,t:now});
+}
+
+// ---- 登录与存档 ----
+const CLS_DESC={sword:'近战爆发 · 剑类武器 · 攻 1.15 / 防 1.0',mage:'远程法术 · 射程最远 · 攻 1.20 / 防 0.9',stone:'重甲肉盾 · 血厚防高 · 攻 0.85 / 防 1.4',team:'辅助增益 · 300px 内全员攻防 +15%'};
+$('clsBox').innerHTML=Object.entries(CLS).map(([k,v])=>`<button data-c="${k}" class="${k==='sword'?'on':''}">${v}</button>`).join('');
+const setClsDesc=()=>{$('clsDesc').textContent=CLS_DESC[selCls]||'';};
+setClsDesc();
+[...$('clsBox').children].forEach(b=>b.onclick=()=>{selCls=b.dataset.c;[...$('clsBox').children].forEach(x=>x.classList.toggle('on',x===b));setClsDesc();});
+function getToken(){let t=localStorage.getItem(TOKEN_KEY);if(!t){t=crypto.randomUUID?crypto.randomUUID():('p'+Date.now()+Math.random().toString(36).slice(2));localStorage.setItem(TOKEN_KEY,t);}return t;}
+if(localStorage.getItem(TOKEN_KEY))$('loginTip').textContent='检测到本地存档 · 进入后自动恢复上次境界、装备与背包';
+function connect(){
+  const proto=location.protocol==='https:'?'wss:':'ws:';
+  ws=new WebSocket(proto+'//'+location.host);
+  ws.onopen=()=>{send({t:'hello',name:$('inName').value||'道友',cls:selCls,token:getToken()});$('login').style.display='none';
+    if(globalThis.G3DM)G3DM.preloadAll();};
+  ws.onmessage=e=>onMsg(JSON.parse(e.data));
+  ws.onclose=()=>toast('连接断开，正在重连…');
+}
+$('startBtn').onclick=()=>{if(globalThis.SFX)SFX.unlock();connect();};
+setInterval(()=>{if(!ws||ws.readyState!==1){if($('login').style.display==='none')connect();}},3000);
+
+// ---- 消息处理 ----
+let hitTarget=null,hitFlash=0,pFacing=null;
+function onMsg(m){
+  if(m.t==='welcome'){me=m.id;cfg=m;if(m.restored)toast('存档已恢复，继续修行');}
+  else if(m.t==='self'){
+    self=m;
+    if(m.offline&&!offlineShown&&!m.offline.claimed){offlineShown=true;showOffline(m.offline);}
+    if(m.perkOffer&&!perkOpen)showPerkOffer(m.perkOffer);
+    if(m.power){if(lastPower&&m.power>lastPower)floatText('战力 +'+fmtNum(m.power-lastPower),meObj()?.x||2400,meObj()?.y||1600,'crit');lastPower=m.power;}
+  }
+  else if(m.t==='perk'){
+    perkOpen=false;$('perkModal').style.display='none';
+    const d=(cfg?.perks||[]).find(x=>x.id===m.id);
+    toast(`悟道：${d?d.name:m.id}（${d?d.desc:''}）· 第 ${m.count} 层`,'legend');sfx('legend');
+    const pp=meObj();if(pp)floatText('战力 +'+fmtNum((m.power||0)-lastPower),pp.x,pp.y,'crit');
+    lastPower=m.power||lastPower;
+  }
+  else if(m.t==='offline'){
+    offlineShown=false;$('offlineModal').style.display='none';
+    toast(`闭关收益：经验 +${fmtNum(m.exp)} · ${m.materialName}材料 ×${m.material} · 灵石 +${m.lingshi}${m.double?'（双倍）':''}`,'legend');
+    sfx('loot');
+  }
+  else if(m.t==='state')state=m;
+  else if(m.t==='err')toast(m.msg);
+  else if(m.t==='tasks'){taskList=m.list;renderQuest();if(drawerTab==='task')renderDrawer();}
+  else if(m.t==='taskClaim'){toast('领取任务奖励：'+m.names.join('、'));send({t:'tasks'});}
+  else if(m.t==='hit'){
+    attackT=1;hitStop=(cfg?.combat?.hitStopMs||55)/1000;shake=(cfg?.combat?.shake||.14)*(m.crit?1.7:1);
+    hitTarget=m.target;hitFlash=1;
+    if(m.skill==='ult'){shake=.5;sfx('ult');}
+    else if(m.skill==='whirl')sfx('skill');
+    else if(m.crit)sfx('crit');
+    else if(m.skill)sfx('skill');
+    else sfx('hit');
+    floatHit(m.target,m.dmg,m.crit,m.x,m.y);
+  }
+  else if(m.t==='kill'){
+    comboCount=m.combo;sfx(m.elite?'legend':'kill');
+    if(typeof m.x==='number')spawnBurst(m.x,m.y,m.elite?0xffcf5c:0xffb36b,m.elite?34:12);
+    // 击杀给大招充能
+    if(localCd.ult>0)localCd.ult=Math.max(0,localCd.ult-400);
+    const ce=$('combo');
+    const tier=comboCount>=50?5:comboCount>=30?4:comboCount>=15?3:comboCount>=8?2:1;
+    const tierTxt=['','','','横扫千军','无人能挡','万夫莫敌'][tier];
+    ce.className='t'+tier;
+    ce.innerHTML=`连杀 ×${comboCount}${tierTxt?'<small>'+tierTxt+' · 经验 +'+Math.round((m.comboMul-1)*100)+'%</small>':'<small>经验 +'+Math.round((m.comboMul-1)*100)+'%</small>'}`;
+    ce.style.opacity=Math.min(1,.55+comboCount*.08);ce.classList.add('pop');setTimeout(()=>ce.classList.remove('pop'),120);
+    if(tier>=3)sfx('rare');
+    clearTimeout(comboTimer2);comboTimer2=setTimeout(()=>{ce.style.opacity=0;ce.className='';comboCount=0;},3200);
+  }
+  else if(m.t==='levelup'){
+    sfx('levelup');selfFlash=1;
+    const pp=meObj();
+    floatText('突破！'+m.realm+m.sub+'层',pp?.x||2400,pp?.y||1600,'crit');
+    if(m.times>1)toast(`境界精进 · ${m.realm}${m.sub}层`);
+  }
+  else if(m.t==='announce'){
+    const a=$('announce');a.textContent=m.text;a.style.display='block';sfx(m.kind==='legend'?'legend':'announce');
+    clearTimeout(announceT);announceT=setTimeout(()=>a.style.display='none',5200);
+  }
+  else if(m.t==='rank'){rankList=m.list||[];if(drawerTab==='rank')renderDrawer();}
+  else if(m.t==='death'){sfx('hurt');toast('你被 '+m.by+' 击倒，即将回城复活');}
+  else if(m.t==='revive'){$('death').style.display='none';toast(m.byPill?'复活丹生效，重归道途':'回城复活');}
+  else if(m.t==='trib'){
+    sfx('trib');
+    toast(m.ok?`渡劫成功（${m.rate}%）· 晋升 ${m.realm}`:`渡劫失败（${m.rate}% · ${m.bolts}道天雷）· 扣本境进度 ${m.loss}%`,m.ok?'legend':'');
+    const pp=state.players.find(x=>x.id===me);
+    // 逼真渡劫演出：光柱笼罩 + 天火 + 分叉天雷，全部锚定角色实时坐标
+    if(globalThis.G3DTribulation)G3DTribulation.play(scene,()=>entityMap.get('p_'+me)?.root.position||new THREE.Vector3(X(pp?.x||2400),0,Z(pp?.y||1600)),{
+      ok:m.ok,bolts:m.bolts||5,
+      onFlash:(color,strength)=>{
+        $('flash').style.background='#'+new THREE.Color(color).getHexString();
+        $('flash').style.opacity=strength;
+        setTimeout(()=>{$('flash').style.opacity=0;},110);
+      },
+      onHit:()=>{shake=.5;selfFlash=1;},
+      onEnd:()=>{floatText(m.ok?'渡劫成功':'渡劫失败 -'+m.loss+'%',pp?.x||2400,pp?.y||1600,m.ok?'crit':'hurt');}
+    });
+    else shake=.4;
+    if(m.offer&&m.offer.length)setTimeout(()=>showPerkOffer(m.offer),1000);
+  }
+  else if(m.t==='loot'){
+    const rar=m.equip?.rarity||'common', col=m.equip?.color||'#c9d6df';
+    const rn=m.equip?.rarityName||'凡品';
+    const aff=(m.equip?.affixes||[]).map(a=>`${a.name}+${Math.round(a.v*100)}%`).join(' ');
+    toast(`开箱：${m.material}×${m.count} · ${m.equip?.name||'装备'}${aff?'（'+aff+'）':''}`,rar==='common'?'':rar);
+    sfx(rar==='legend'?'legend':rar==='epic'?'rare':rar==='rare'?'rare':'loot');
+    const pp=meObj();
+    if(pp&&rar!=='common')spawnBeam(pp.x,pp.y,col);
+  }
+  else if(m.t==='capture')toast(m.ok?`捕获成功：${m.name} · 东方龙已出战`:`抓捕失败（成功率 ${m.chance}%）`);
+  else if(m.t==='exp')floatText('+'+m.gained+' 经验',state.players.find(x=>x.id===me)?.x||2400,state.players.find(x=>x.id===me)?.y||1600,'');
+  else if(m.t==='heal')floatText('+'+m.amount+' HP',state.players.find(x=>x.id===me)?.x||2400,state.players.find(x=>x.id===me)?.y||1600,'heal');
+  else if(m.t==='craft')toast('炼丹成功：'+m.key);
+  else if(m.t==='sell')toast(`兑换灵石 +${m.gain}`);
+  else if(m.t==='buy')toast('购买成功');
+  else if(m.t==='pill')toast(m.name+' 生效 1 分钟');
+  else if(m.t==='artifact')toast(`法器 ${m.form} · 第 ${m.layer} 层${m.flyAura?' · 御剑外放':''}`);
+  else if(m.t==='upgrade')toast(m.slot==='all'?`全装备升级 ×${m.plus}`:`${SLOTN[m.slot]}升至 +${m.plus}`);
+  else if(m.t==='autoEquip'){toast(`已换上 ${m.changed} 件更强装备`,'rare');sfx('loot');}
+  else if(m.t==='map')toast('进入 '+m.name);
+  else if(m.t==='pet')toast(m.active?'宠物出战（+10% 属性）':'宠物休整');
+}
+
+// ---- 摇杆与键盘 ----
+const joyEl=$('joy'),knob=$('knob');
+function updateJoy(cx,cy){const r=joyEl.getBoundingClientRect(),dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
+  const d=Math.hypot(dx,dy),max=44,k=d>max?max/d:1;joy.x=dx*k/max;joy.y=dy*k/max;
+  knob.style.left=(41+joy.x*44)+'px';knob.style.top=(41+joy.y*44)+'px';}
+joyEl.addEventListener('touchstart',e=>{joy.active=true;updateJoy(e.touches[0].clientX,e.touches[0].clientY);},{passive:false});
+joyEl.addEventListener('touchmove',e=>{updateJoy(e.touches[0].clientX,e.touches[0].clientY);e.preventDefault();},{passive:false});
+joyEl.addEventListener('touchend',()=>{joy.active=false;joy.x=joy.y=0;knob.style.left='41px';knob.style.top='41px';});
+joyEl.addEventListener('mousedown',e=>{joy.active=true;updateJoy(e.clientX,e.clientY);});
+addEventListener('mousemove',e=>{if(joy.active)updateJoy(e.clientX,e.clientY);});
+addEventListener('mouseup',()=>{joy.active=false;joy.x=joy.y=0;knob.style.left='41px';knob.style.top='41px';});
+addEventListener('keydown',e=>{
+  keys[e.key.toLowerCase()]=true;
+  const k=e.key.toLowerCase();
+  if(k===' '){e.preventDefault();send({t:'attack'});}
+  else if(k==='e')castSkill('slash');
+  else if(k==='x')castSkill('whirl');
+  else if(k==='c')castSkill('ult');
+  else if(k==='q')quickPill();
+  else if(k==='f')doCapture();
+  else if(k==='r')send({t:'artifact',form:artifactForm});
+  else if(k==='t')send({t:'petToggle'});
+  else if(k==='tab'){e.preventDefault();openDrawer('bag');}
+  else if(k==='m')openDrawer('map');
+  else if(k==='j')openDrawer('task');
+  else if(k==='p'){const d=$('perf');d.style.display=d.style.display==='block'?'none':'block';}
+});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+function inputVec(){
+  let x=joy.x,y=joy.y;
+  if(keys['a']||keys['arrowleft'])x-=1;if(keys['d']||keys['arrowright'])x+=1;
+  if(keys['w']||keys['arrowup'])y-=1;if(keys['s']||keys['arrowdown'])y+=1;
+  const d=Math.hypot(x,y);if(d>1){x/=d;y/=d;}
+  return {x,y};
+}
+setInterval(()=>{const v=inputVec();send({t:'input',mx:v.x,my:v.y});},50);
+function castSkill(id){
+  const p=meObj();if(!p||p.dead)return false;
+  if(p.level<(cfg?.skillUnlock?.[id]??0)){toast('需达到第 '+(cfg?.skillUnlock?.[id]||0)+' 层解锁');return false;}
+  if(localCd[id]>0)return false;
+  localCd[id]=(SKILL_CD[id]||4000)*.98;
+  send({t:'attack',skill:id});
+  return true;
+}
+// 自动战斗：默认开启，自动普攻 + 自动裂空斩 + 怪多时自动放大招；手动操作仍可更高频放技能
+setInterval(()=>{
+  const p=meObj();if(!auto||!p||p.dead)return;
+  send({t:'attack'});
+  const mobs=state.monsters.filter(m=>m.map===p.map&&m.hp>0);
+  if(!mobs.length)return;
+  const near=mobs.filter(m=>Math.hypot(m.x-p.x,m.y-p.y)<(cfg?.combat?.attackRange?.[p.cls]||130)*1.1).length;
+  const lv=p.level||0, U=cfg?.skillUnlock||{};
+  if(near>0&&lv>=(U.slash??0))castSkill('slash');
+  const inUlt=mobs.filter(m=>Math.hypot(m.x-p.x,m.y-p.y)<300).length;
+  if(inUlt>=4&&lv>=(U.ult??99))castSkill('ult');
+  else if(inUlt>=2&&lv>=(U.whirl??99))castSkill('whirl');
+},260);
+let artifactForm='damage';
+function quickPill(){
+  const g=realmOf(meObj()?.level||0);
+  const order=['atk','def','exp','spd','rank'];
+  const id=order.find(k=>(self?.pills||{})[k+'@'+g]>0);
+  if(id)send({t:'usePill',id});else toast('没有当前境界的丹药，去背包炼丹');
+}
+function doCapture(){
+  const p=meObj();if(!p)return;
+  const t=state.pets.filter(x=>x.map===p.map&&x.hp>0&&Math.hypot(x.x-p.x,x.y-p.y)<(cfg?.combat?.captureRange||150))
+    .sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+  if(!t)return toast('附近没有宠物');
+  if(t.hp/t.maxHp>1/3){send({t:'attack',targetKind:'pet'});toast('压制宠物血量至 1/3 以下，再点抓宠');}
+  else send({t:'capture',id:t.id});
+}
+$('bAtk').onclick=()=>send({t:'attack'});
+$('bSkill').onclick=()=>castSkill('slash');
+$('bWhirl').onclick=()=>castSkill('whirl');
+$('bUlt').onclick=()=>castSkill('ult');
+$('bPill').onclick=quickPill;
+$('bCapture').onclick=doCapture;
+$('bArtifact').onclick=()=>{
+  const forms=['damage','heal','exp'],names={damage:'伤害',heal:'回血',exp:'经验翻倍'};
+  artifactForm=forms[(forms.indexOf(artifactForm)+1)%3];
+  toast('法器形态：'+names[artifactForm]+' · 消耗材料升层并激活');
+  send({t:'artifact',form:artifactForm});
+};
+$('bPet').onclick=()=>send({t:'petToggle'});
+$('trib').onclick=()=>send({t:'tribulate'});
+$('autoBtn').onclick=()=>{auto=!auto;$('autoBtn').textContent='自动战斗: '+(auto?'开':'关');sfx('click');};
+$('soundBtn').onclick=()=>{
+  if(!globalThis.SFX)return;
+  const on=SFX.setEnabled(!SFX.isEnabled());
+  $('soundBtn').textContent='音效: '+(on?'开':'关');
+  if(on){SFX.unlock();sfx('click');}
+};
+$('revivePillBtn').onclick=()=>send({t:'usePill',id:'revive'});
+$('respawnBtn').onclick=()=>send({t:'respawn'});
+
+// ---- 悟道三选一 / 离线收益 ----
+function showPerkOffer(ids){
+  if(perkOpen)return;perkOpen=true;
+  const defs=(cfg?.perks||[]).filter(p=>ids.includes(p.id));
+  $('pmOpts').innerHTML=defs.map(p=>{
+    const have=self?.perks?.[p.id]||0;
+    return `<div class="pm-opt" data-perk="${p.id}"><b>${p.name}</b><span>${p.desc}</span><small>${have?`已领悟 ${have} 层 → 第 ${have+1} 层`:'尚未领悟'}</small></div>`;
+  }).join('');
+  $('perkModal').style.display='grid';sfx('announce');
+}
+$('pmOpts').onclick=e=>{
+  const b=e.target.closest('[data-perk]');if(!b||!perkOpen)return;
+  send({t:'choosePerk',id:b.dataset.perk});sfx('click');
+};
+function showOffline(o){
+  $('offText').innerHTML=`闭关 <b style="color:#ffcf5c">${o.minutes}</b> 分钟，收获：<br>
+    修为 +<b style="color:#8ee0ff">${fmtNum(o.exp)}</b> · ${o.materialName}材料 ×<b style="color:#8fd8b0">${o.material}</b> · 灵石 +<b style="color:#ffcf5c">${o.lingshi}</b>`;
+  $('offlineModal').style.display='grid';
+}
+$('offClaim').onclick=()=>send({t:'claimOffline'});
+$('offClaim2').onclick=()=>send({t:'claimOffline',double:true});
+
+// ---- 抽屉 UI ----
+const TABS=[['bag','背包'],['equip','装备'],['alchemy','炼丹'],['shop','商店'],['task','任务'],['map','地图'],['rank','排行']];
+function openDrawer(tab){drawerTab=tab||'bag';$('drawer').style.display='block';renderDrawer();drawerCd=.6;if(drawerTab==='rank')send({t:'rank'});}
+$('bagBtn').onclick=()=>openDrawer('bag');
+$('questBtn').onclick=()=>openDrawer('task');
+$('mapBtn').onclick=()=>openDrawer('map');
+$('closeDrawer').onclick=()=>{$('drawer').style.display='none';};
+function renderQuest(){
+  const ready=taskList.filter(t=>t.done&&!t.claimed).length;
+  $('taskBadge').style.display=ready?'inline-block':'none';$('taskBadge').textContent=ready;
+  const d=taskList.filter(t=>t.cycle==='daily'&&!t.claimed).slice(0,2);
+  $('quest').innerHTML='<div class="qt">日常修行</div>'+(d.length?d.map(t=>`${t.name} ${t.progress}/${t.target}`).join('<br>'):'今日任务已清')+
+    (ready?'<br><span style="color:#f0d38a">点击「任务」领取奖励</span>':'');
+}
+const fmtNum=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e4).toFixed(1)+'w':Math.round(n);
+function affixTotals(){
+  const t={};
+  for(const s of SLOTS){const e=self?.equip?.[s];if(!e||!e.affixes)continue;
+    for(const a of e.affixes)t[a.k]=(t[a.k]||0)+a.v;}
+  return t;
+}
+const AFF_NAME={atkPct:'攻击',defPct:'防御',crit:'暴击率',critDmg:'暴击伤害',lifesteal:'吸血',speed:'移速',skillCd:'冷却缩减',expPct:'经验获取'};
+function affixText(e){
+  if(!e?.affixes?.length)return '';
+  return '<div class="aff">'+e.affixes.map(a=>`${AFF_NAME[a.k]||a.name} <b>+${Math.round(a.v*100)}%</b>`).join(' · ')+'</div>';
+}
+function renderDrawer(){
+  if(!cfg){return;}
+  const p=meObj(),g=realmOf(p?.level||0),mat=cfg.realms[g];
+  $('drawerTitle').textContent=({bag:'背包与养成',equip:'装备与套装',alchemy:'炼丹炉',shop:'灵石商店',task:'日常 / 月常',map:'五域导航',rank:'全服排行'})[drawerTab];
+  $('tabs').innerHTML=TABS.map(([k,v])=>`<button class="${k===drawerTab?'on':''}" data-tab="${k}">${v}</button>`).join('');
+  let h='';
+  if(drawerTab==='bag'){
+    h+=`<div class="row"><small>灵石</small><b>${self?.lingshi||0}</b></div>
+      <div class="row"><small>${mat}材料</small><b>${self?.materials?.[mat]||0}</b></div>
+      <div class="row"><small>${mat}小石头</small><b>${self?.stones?.[mat]||0}</b></div>
+      <div class="row"><small>升级石 / 复活丹</small><b>${self?.upgradeStones||0} / ${self?.revivePills||0}</b></div>
+      <div class="row"><small>本命法器</small><b>${self?.artifactLayer||0} 层${self?.flyAura?' · 御剑外放':''}</b></div>
+      <div class="row"><small>宠物</small><b>${self?.petName||'无'}${self?.petActive?'（出战 +10%）':'（休整）'}</b></div>
+      <div class="row"><small>当前丹药</small><b>${self?.activePill||'无'}${self?.pillLeft?` ${Math.ceil(self.pillLeft/1000)}s`:''}</b></div>
+      <div class="sec">词缀总览（来自已穿戴装备）</div>
+      <div class="row"><small>${(()=>{const t=affixTotals();const ks=Object.keys(t);return ks.length?ks.map(k=>`${AFF_NAME[k]||k} +${Math.round(t[k]*100)}%`).join(' · '):'暂无词缀，开箱获取带词缀的装备';})()}</small></div>
+      <div class="sec">法器三形态（CD 10s，消耗材料升层）</div>
+      <div class="row"><button data-act="form" data-form="damage">伤害×1.5</button><button data-act="form" data-form="heal">回血35%</button><button data-act="form" data-form="exp">经验×2</button></div>
+      <div class="sec">一键操作</div>
+      <div class="row"><button data-act="sellAll">卖全部${mat}材料</button><button data-act="sellOne">卖1个</button></div>`;
+  } else if(drawerTab==='equip'){
+    h+='<div class="sec">已穿戴</div>';
+    for(const s of SLOTS){const e=self?.equip?.[s];
+      h+=`<div class="row"><small>${SLOTN[s]}</small><b class="rar" style="color:${e?.color||'#fff'}">${e?e.name+(e.plus?' +'+e.plus:''):'空'}</b>${e?`<button data-act="up" data-slot="${s}">升级</button>`:''}</div>${e?affixText(e):''}`;}
+    h+=`<div class="row"><small>套装光效</small><b>${p?.glow?p.glow.color+' · '+['','一层','进阶','三层'][p.glow.level]:'未成套'}</b></div>
+      <div class="row"><button data-act="upAll">一键全升（升级石 ${self?.upgradeStones||0}）</button><button data-act="autoEquip" class="gold">一键穿戴最强</button></div>
+      <div class="sec">背包装备（点击穿戴）</div>
+      ${(self?.bag||[]).slice(0,30).map(e=>`<div class="row"><small><span class="rar" style="color:${e.color||'#fff'}">${e.name}${e.plus?' +'+e.plus:''}</span></small><button data-act="equip" data-uid="${e.uid}">穿戴</button></div>${affixText(e)}`).join('')||'<div class="row"><small>暂无装备，开宝箱或商店购买</small></div>'}`;
+  } else if(drawerTab==='alchemy'){
+    h+=`<div class="row"><small>当前境界丹药</small><b>${mat}系 · 1分钟 · 同类不叠加</b></div>`;
+    for(const pill of cfg.pills.filter(x=>x.id!=='revive')){
+      const need=pill.materials+g*2+cfg.pills.indexOf(pill);
+      const key=pill.id+'@'+g,have=self?.pills?.[key]||0;
+      h+=`<div class="row"><small>${pill.name}（需${need}材料 · 库存${have}）</small>
+        <button data-act="craft" data-id="${pill.id}">炼制</button><button data-act="use" data-id="${pill.id}">服用</button></div>`;
+    }
+  } else if(drawerTab==='shop'){
+    const E=cfg.economy;
+    h+=`<div class="sec">回收材料</div><div class="row"><small>${mat}材料单价</small><b>${E.materialSellBase+E.materialSellPerRealm*g} 灵石</b></div>
+      <div class="row"><button data-act="sellAll">全部卖出</button></div>
+      <div class="sec">购买（灵石 ${self?.lingshi||0}）</div>
+      <div class="row"><small>随机装备</small><button data-act="buy" data-kind="equip">${E.shopEquipBase+g*15}</button></div>
+      <div class="row"><small>复活丹</small><button data-act="buy" data-kind="revive">${E.shopRevivePrice}</button></div>
+      <div class="row"><small>${mat}小石头</small><button data-act="buy" data-kind="stone">${E.shopStoneBase+g*5}</button></div>`;
+    for(const pill of cfg.pills.filter(x=>x.id!=='revive'))
+      h+=`<div class="row"><small>${pill.name}</small><button data-act="buyPill" data-id="${pill.id}">${E.shopPillBase+g*8}</button></div>`;
+  } else if(drawerTab==='task'){
+    h+='<div class="row"><button data-act="claimAll" class="gold">一键领取全部已完成</button></div>';
+    for(const t of taskList){
+      h+=`<div class="row"><small>${t.cycle==='daily'?'日常':'月常'} · ${t.name} ${t.progress}/${t.target}</small>
+        ${t.claimed?'<b>已领</b>':t.done?'<button data-act="claim" data-id="'+t.id+'">领取</button>':'<b style="color:#8fa9bc">进行中</b>'}</div>`;
+    }
+  } else if(drawerTab==='map'){
+    const lab={main:'主域',dungeon:'劫境',secret:'秘境'};
+    for(const m of cfg.maps){
+      let ok=true,why='';
+      if(m.type==='main'&&!m.realms.includes(g)){ok=false;why=`需 ${cfg.realms[m.realms[0]]}~${cfg.realms[m.realms[m.realms.length-1]]}`;}
+      if(m.type==='dungeon'&&g<m.minRealm){ok=false;why=`需 ${cfg.realms[m.minRealm]}`;}
+      h+=`<div class="row"><small>[${lab[m.type]}] <b style="color:${m.theme}">${m.name}</b><br>${m.desc||''}</small>
+        <button data-act="map" data-id="${m.id}" ${!ok||m.id===curMap?'disabled':''}>${m.id===curMap?'当前':ok?'进入':why}</button></div>`;
+    }
+  } else if(drawerTab==='rank'){
+    h+='<div class="row"><button data-act="refreshRank" class="gold">刷新排行</button></div>';
+    if(!rankList.length)h+='<div class="row"><small>暂无排行数据</small></div>';
+    for(const r of rankList){
+      const col=r.rank===1?'#ffcf5c':r.rank===2?'#cfd8e3':r.rank===3?'#d99a6c':'#cfe8f8';
+      h+=`<div class="row"><small><b style="color:${col}">#${r.rank}</b> ${r.name}${r.online?' <span style="color:#6ee7b7">●在线</span>':''}</small>
+        <b>${r.realm||''}${r.cls?' · '+(CLS[r.cls]||''):''}${r.power?' · 战力 '+fmtNum(r.power):''}</b></div>`;
+    }
+  }
+  $('drawerBody').innerHTML=h;
+}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){drawerTab=b.dataset.tab;renderDrawer();}};
+$('drawerBody').onclick=e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='sell')send({t:'sellMaterial',count:1});
+  else if(a==='sellOne')send({t:'sellMaterial',count:1});
+  else if(a==='sellAll'){const g=realmOf(meObj()?.level||0),n=self?.materials?.[cfg.realms[g]]||0;if(n>0)send({t:'sellMaterial',count:n});else toast('没有可兑换材料');}
+  else if(a==='buyEquip')send({t:'buy',kind:'equip'});
+  else if(a==='buyRevive')send({t:'buy',kind:'revive'});
+  else if(a==='buyStone')send({t:'buy',kind:'stone'});
+  else if(a==='buy')send({t:'buy',kind:b.dataset.kind});
+  else if(a==='buyPill')send({t:'buy',kind:'pill',id:b.dataset.id});
+  else if(a==='craft')send({t:'craft',id:b.dataset.id});
+  else if(a==='use')send({t:'usePill',id:b.dataset.id});
+  else if(a==='equip')send({t:'equip',uid:b.dataset.uid});
+  else if(a==='up')send({t:'upgrade',slot:b.dataset.slot});
+  else if(a==='upAll')send({t:'upgradeAll'});
+  else if(a==='form'){artifactForm=b.dataset.form;send({t:'artifact',form:artifactForm});}
+  else if(a==='claim')send({t:'claimTask',id:b.dataset.id});
+  else if(a==='claimAll')send({t:'claimAll'});
+  else if(a==='map')send({t:'enterMap',map:+b.dataset.id});
+  else if(a==='refreshRank')send({t:'rank'});
+  else if(a==='autoEquip')send({t:'autoEquip'});
+};
+
+// ---- 主循环 ----
+let t=0,camInit=false,drawerCd=0,perfAcc=0,perfFrames=0,uiAcc=0,lastFrameMs=0;
+const camFocus=new THREE.Vector3();
+const SKILL_BTN={slash:'bSkill',whirl:'bWhirl',ult:'bUlt'};
+function updateSkillUi(){
+  const lv=meObj()?.level||0;
+  for(const id in SKILL_BTN){
+    const b=$(SKILL_BTN[id]);if(!b)continue;
+    const need=cfg?.skillUnlock?.[id]??0;
+    if(lv<need){b.classList.add('locked');b.classList.remove('cd');continue;}
+    b.classList.remove('locked');
+    const cd=localCd[id];
+    if(cd>0){b.classList.add('cd');let m=b.querySelector('.cdmask');
+      if(!m){m=document.createElement('div');m.className='cdmask';b.appendChild(m);}
+      m.textContent=Math.ceil(cd/1000)+'s';}
+    else b.classList.remove('cd');
+  }
+}
+function animate(){
+  requestAnimationFrame(animate);
+  // 真实帧间隔：相机/实体平滑全部按时间常数计算，避免高刷屏过拖、低帧率过跳
+  const nowMs=performance.now();
+  frameDt=lastFrameMs?Math.min(.05,Math.max(.001,(nowMs-lastFrameMs)/1000)):.016;
+  lastFrameMs=nowMs;
+  const realDt=frameDt;
+  perfAcc+=realDt;perfFrames++;
+  if(perfAcc>=.5){
+    const info=renderer.info;
+    $('perf').textContent=`FPS ${Math.round(perfFrames/perfAcc)} · calls ${info.render.calls} · tris ${info.render.triangles} · geo ${info.memory.geometries}`;
+    globalThis.__perf={fps:Math.round(perfFrames/perfAcc),calls:info.render.calls,tris:info.render.triangles,geo:info.memory.geometries};
+    perfAcc=0;perfFrames=0;
+  }
+  const dt=hitStop>0?realDt*.15:realDt;
+  t+=dt;if(hitStop>0)hitStop=Math.max(0,hitStop-realDt);
+  for(const id of ['slash','whirl','ult']) if(localCd[id]>0)localCd[id]=Math.max(0,localCd[id]-realDt*1000);
+  uiAcc+=realDt;if(uiAcc>=.1){uiAcc=0;updateSkillUi();}
+  // 粒子
+  for(let i=0;i<PART_N;i++){ if(partLife[i]>0){ partLife[i]-=realDt;
+      if(partLife[i]<=0){ partPos[i*3+1]=-999; }
+      else { partPos[i*3]+=partVel[i*3]*realDt; partPos[i*3+1]+=partVel[i*3+1]*realDt; partPos[i*3+2]+=partVel[i*3+2]*realDt; partVel[i*3+1]-=7*realDt; } } }
+  partGeo.attributes.position.needsUpdate=true;
+  for(const b of lootBeams){if(b.t>0){b.t=Math.max(0,b.t-realDt*1.3);
+    b.mesh.material.opacity=b.t*.75;b.mesh.scale.set(1+(1-b.t)*.5,1+(1-b.t)*.4,1+(1-b.t)*.5);
+    if(b.t<=0)b.mesh.visible=false;}}
+  if(shake>0)shake=Math.max(0,shake-realDt*.7);
+  if(hitFlash>0)hitFlash=Math.max(0,hitFlash-realDt*4);
+  if(selfFlash>0){
+    selfFlash=Math.max(0,selfFlash-realDt*3.2);
+    const se=entityMap.get('p_'+me);
+    if(se&&se.flash)se.flash(selfFlash);
+  }
+  if(autoBoxCd>0)autoBoxCd-=realDt;
+  if(drawerCd>0){drawerCd-=realDt;if(drawerCd<=0&&$('drawer').style.display==='block'){renderDrawer();drawerCd=.6;}}
+  const p=meObj();
+  globalThis.__dbg={entities:entityMap.size,players:state.players.length,monsters:state.monsters.length,level:p?.level??null,glb:typeof G3DM!=='undefined'?Object.keys(G3DM).length:0};
+  if(world)world.animate(t);
+  if(p){
+    syncWorld(p.map);syncEntities();
+    const g=realmOf(p.level);
+    $('rName').textContent=p.name;$('rClass').textContent=CLS[p.cls]||'';
+    $('rRealm').textContent=cfg.realms[g]+(p.level%9+1)+'层';
+    $('hpBar').style.width=(100*p.hp/Math.max(1,p.maxHp))+'%';
+    const next=expTotal(p.level+1),cur=expTotal(p.level);
+    $('expBar').style.width=clamp((p.exp-cur)/(next-cur)*100,0,100)+'%';
+    $('rPower').textContent=`战力 ${fmtNum(self?.power||0)}`+((()=>{const n=Object.values(self?.perks||{}).reduce((a,b)=>a+b,0);return n?` · 悟道 ${n} 层`:'';})());
+    $('rStat').textContent=`HP ${fmtNum(p.hp)}/${fmtNum(p.maxHp)} · 经验 ${fmtNum(p.exp)}/${fmtNum(next)} · 灵石 ${self?.lingshi||0} · 升级石 ${self?.upgradeStones||0}`;
+    $('trib').style.display=(p.level%9===8&&p.exp>=next)?'block':'none';
+    $('online').textContent=`在线 ${state.players.length} · 怪 ${state.monsters.length} · 宝箱 ${state.boxes.length} · 灵石 ${self?.lingshi||0}`;
+    if(state.event&&state.event.until>state.now){
+      const sec=Math.max(0,Math.ceil((state.event.until-state.now)/1000));
+      $('event').style.display='block';$('event').textContent=`【${state.event.name} · ${sec}s】${state.aiText||''}`;
+    } else $('event').style.display='none';
+    // Boss 血条：视野内最近的一只精英/妖王
+    { let boss=null,bd=1e9;
+      for(const mo of state.monsters){ if(!mo.elite||mo.hp<=0||mo.map!==p.map)continue;
+        const dd=Math.hypot(mo.x-p.x,mo.y-p.y); if(dd<bd){bd=dd;boss=mo;} }
+      if(boss&&bd<900){ $('bossBar').style.display='block';
+        $('bossBar').querySelector('.bb-name').textContent=`★ ${boss.name}   ${fmtNum(boss.hp)} / ${fmtNum(boss.maxHp)}`;
+        const bfill=$('bossBar').querySelector('.bb-track i');
+        if(bfill._w===undefined||Math.abs(bfill._w-(boss.hp/boss.maxHp))>.005){bfill._w=boss.hp/boss.maxHp;bfill.style.width=Math.max(0,boss.hp/boss.maxHp*100)+'%';}
+      } else $('bossBar').style.display='none'; }
+    // 死亡遮罩
+    if(p.dead)$('death').style.display='grid';else $('death').style.display='none';
+    // 走近自动开箱（含全服天降宝箱）
+    if(autoBoxCd<=0&&!p.dead&&state.boxes.length){
+      const b=state.boxes.find(x=>x.map===p.map&&(x.owner===me||x.owner===null)&&Math.hypot(x.x-p.x,x.y-p.y)<95);
+      if(b){send({t:'openBox',id:b.id});autoBoxCd=.45;}
+    }
+    // 命中闪白
+    if(hitTarget){
+      const he=entityMap.get('m_'+hitTarget)||entityMap.get('pet_'+hitTarget);
+      if(he&&he.flash)he.flash(hitFlash);
+    }
+    // 相机跟随：服务端 10Hz 位置跳变 → 先按时间常数指数平滑跟随点，再叠加震屏偏移；lookAt 与 position 共用同一跟随点，杜绝角抖动
+    const rawX=clamp(X(p.x),-23.4,23.4),rawZ=clamp(Z(p.y),-15.4,15.4);
+    if(!camInit){camFocus.set(rawX,0,rawZ);camInit=true;}
+    const kf=1-Math.exp(-10*realDt);
+    camFocus.x+=(rawX-camFocus.x)*kf;camFocus.z+=(rawZ-camFocus.z)*kf;
+    const sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;
+    camera.position.set(camFocus.x+sx,7.4+sy,camFocus.z+9.8);
+    camera.lookAt(camFocus.x,.6,camFocus.z-.3);
+    slashRing.position.set(camFocus.x,.06,camFocus.z);
+    if(attackT>0){slashRing.visible=true;slashRing.scale.setScalar(.8+(1-attackT)*1.4);slashRing.material.opacity=attackT*.85;}
+    else slashRing.visible=false;
+    eventPillar.visible=!!(state.event&&state.event.until>state.now&&state.event.id!=='spring');
+    if(eventPillar.visible)eventPillar.position.set(X(state.event.x),4,Z(state.event.y));
+    springRing.visible=state.event?.id==='spring'&&state.event.until>state.now;
+    if(springRing.visible)springRing.position.set(X(state.event.x),.03,Z(state.event.y));
+    // 小地图：4800×3200 全图缩略 + 三档锚点 + 视野框
+    const MX=x=>x/4800*116+2, MY=y=>y/3200*68+2;
+    mmc.clearRect(0,0,120,72);mmc.fillStyle='rgba(10,20,30,.86)';mmc.fillRect(0,0,120,72);
+    mmc.strokeStyle='rgba(127,216,255,.18)';mmc.strokeRect(2,2,116,68);
+    for(const l of (cfg?.landmarks?.[p.map]||[])){
+      mmc.fillStyle=l.main?'#f0d38a':'#86e5c0';
+      mmc.beginPath();mmc.arc(MX(l.x),MY(l.y),l.main?3:1.8,0,7);mmc.fill();
+    }
+    mmc.strokeStyle='rgba(127,216,255,.35)';mmc.lineWidth=.7;
+    mmc.strokeRect(MX(p.x)-18,MY(p.y)-16,36,32);
+    if(springRing.visible){mmc.strokeStyle='#6ee7b7';mmc.beginPath();mmc.arc(MX(state.event.x),MY(state.event.y),5,0,7);mmc.stroke();}
+    mmc.fillStyle='rgba(200,220,235,.16)';
+    for(const o of (cfg?.obstacles?.[p.map]||[])){mmc.beginPath();mmc.arc(MX(o.x),MY(o.y),Math.max(.8,o.r/4800*116),0,7);mmc.fill();}
+    for(const o of state.monsters)if(o.map===p.map){mmc.fillStyle='#ff9f80';mmc.fillRect(MX(o.x),MY(o.y),1.5,1.5);}
+    for(const o of state.pets)if(o.map===p.map){mmc.fillStyle='#7fd8ff';mmc.fillRect(MX(o.x),MY(o.y),1.5,1.5);}
+    for(const b of state.boxes)if(b.map===p.map&&(b.owner===me||b.owner===null)){mmc.fillStyle='#f0d38a';mmc.fillRect(MX(b.x),MY(b.y),2.5,2.5);}
+    for(const o of state.players)if(o.map===p.map){
+      if(o.petCompanion){mmc.fillStyle='#6ee7b7';mmc.fillRect(MX(o.petCompanion.x),MY(o.petCompanion.y),2,2);}
+      mmc.fillStyle=o.id===me?'#7fd8ff':'#c8a6ff';mmc.beginPath();mmc.arc(MX(o.x),MY(o.y),o.id===me?2.8:2,0,7);mmc.fill();}
+    // 边缘指引箭头：宝箱 → 事件 → 最近中距地标
+    let guide=null;
+    const myBoxes=state.boxes.filter(b=>b.map===p.map&&(b.owner===me||b.owner===null));
+    if(myBoxes.length)guide=myBoxes.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+    else if(state.event&&state.event.until>state.now&&state.event.id!=='spring')guide=state.event;
+    else {
+      const lms=(cfg?.landmarks?.[p.map]||[]).filter(l=>!l.main)
+        .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+      if(lms.length&&Math.hypot(lms[0].x-p.x,lms[0].y-p.y)>350)guide=lms[0];
+    }
+    if(guide&&Math.hypot(guide.x-p.x,guide.y-p.y)>160){
+      const ang=Math.atan2(guide.y-p.y,guide.x-p.x);
+      $('arrow').style.display='block';
+      $('arrow').style.left=(50+Math.cos(ang)*34)+'%';
+      $('arrow').style.top=(50+Math.sin(ang)*32)+'%';
+      $('arrow').style.transform=`translate(-50%,-50%) rotate(${ang*180/Math.PI+90}deg)`;
+    } else $('arrow').style.display='none';
+    // 朝向修正
+    const v=inputVec();if(Math.hypot(v.x,v.y)>.1)pFacing=Math.atan2(v.x,v.y);
+  }
+  if(attackT>0)attackT=Math.max(0,attackT-dt*3);
+  const moving=!!(joy.x||joy.y||keys['w']||keys['a']||keys['s']||keys['d']);
+  for(const [k,e] of entityMap) if(e.animate) e.animate(t,moving,attackT,e.glowLv||0,frameDt);
+  if(selfFlash>0){const se=entityMap.get('p_'+me);if(se)se.body.position.y-=selfFlash*.14;}
+  renderer.render(scene,camera);
+}
+if(cfg===null){fetch('/api/public-config').then(r=>r.json()).then(c=>{cfg=c;renderDrawer();});}
+if(globalThis.G3DM)G3DM.preloadAll();   // 登录界面期间就把 8 个 GLB 预加载好，进图即用
+animate();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "xiuxian-wuyu",
+  "private": true,
+  "type": "module",
+  "description": "修仙五域 · 3D 实时联机修仙爽游（Node 原生 HTTP+WebSocket 服务端 + Three.js 客户端）",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server/server.mjs",
+    "verify": "node scripts/verify.mjs"
+  }
+}
