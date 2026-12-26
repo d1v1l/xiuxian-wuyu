@@ -928,7 +928,15 @@ function animate(){
   if(attackT>0)attackT=Math.max(0,attackT-dt*3);
   const moving=!!(joy.x||joy.y||keys['w']||keys['a']||keys['s']||keys['d']);
   for(const [k,e] of entityMap) if(e.animate) e.animate(t,moving,attackT,e.glowLv||0,frameDt);
-  if(selfFlash>0){const se=entityMap.get('p_'+me);if(se)se.body.position.y-=selfFlash*.14;}
+  // 受击/渡劫纵向顿挫：GLB 的 body 是静态归一化偏移，必须每帧按基准值算绝对值。
+  // 旧写法每帧累减 selfFlash*.14，渡劫几道雷叠加后人物永久沉到地面以下（本次修复）
+  { const se=entityMap.get('p_'+me);
+    if(se&&se.body){
+      if(se.glb){ if(se._baseBodyY===undefined)se._baseBodyY=se.body.position.y;
+        se.body.position.y=se._baseBodyY-(selfFlash>0?selfFlash*.14:0); }
+      else if(selfFlash>0) se.body.position.y-=selfFlash*.14;
+    } }
+  globalThis.__qa={flash:v=>{selfFlash=v;},bodyY:()=>entityMap.get('p_'+me)?.body?.position?.y??null,baseY:()=>entityMap.get('p_'+me)?._baseBodyY??null};
   renderer.render(scene,camera);
 }
 if(cfg===null){fetch('/api/public-config').then(r=>r.json()).then(c=>{cfg=c;renderDrawer();});}
