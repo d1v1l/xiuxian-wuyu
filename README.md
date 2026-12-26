@@ -7,7 +7,7 @@
 👉 **https://xiuxian-wuyu.app.workbuddy.host/?sharecode=H2WKFJOA5H** （需带完整 sharecode 参数，首次访问会写入 Cookie）
 
 > 代码仓库：[GitHub](https://github.com/d1v1l/xiuxian-wuyu) · [Gitee 镜像](https://gitee.com/ysc12345/xiuxian-wuyu) 
-> 落地页：[d1v1l.github.io/xiuxian-wuyu](https://d1v1l.github.io/xiuxian-wuyu/)
+> 落地页：[xiuxian-wuyu.app.workbuddy.host/landing.html?sharecode=H2WKFJOA5H](https://xiuxian-wuyu.app.workbuddy.host/landing.html?sharecode=H2WKFJOA5H) · [GitHub Pages 备份](https://d1v1l.github.io/xiuxian-wuyu/)
 
 > 支持 PC 与手机横屏；WASD / 触屏摇杆移动，自动战斗，大境突破三选一悟道。
 
