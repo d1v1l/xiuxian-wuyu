@@ -2,6 +2,7 @@
 process.env.NODE_USE_ENV_PROXY = '1';
 import http from 'node:http';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -179,6 +180,7 @@ function handleFrame(ws, buf) {
   return off;
 }
 
+const gzCache = new Map();
 const MIME = { '.html':'text/html; charset=utf-8', '.js':'application/javascript; charset=utf-8',
   '.mjs':'application/javascript; charset=utf-8', '.css':'text/css; charset=utf-8',
   '.json':'application/json; charset=utf-8', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp' };
@@ -211,8 +213,19 @@ const server = http.createServer(async (req, res) => {
     const isStaging = p.startsWith('/staging/');
     const rel = isStaging ? p.slice('/staging/'.length) : (p === '/' ? 'game3d.html' : p.replace(/^\/+/, ''));
     if (rel && !rel.includes('..')) {
-      const data = await fs.readFile(path.join(isStaging ? STAGING : PUBLIC, rel));
-      res.writeHead(200, { 'Content-Type': MIME[path.extname(rel)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+      const filePath = path.join(isStaging ? STAGING : PUBLIC, rel);
+      const data = await fs.readFile(filePath);
+      const type = MIME[path.extname(rel)] || 'application/octet-stream';
+      const wantGz = /\.(html|js|mjs|css|json|svg|glb|gltf|txt)$/i.test(rel) && /gzip/.test(String(req.headers['accept-encoding'] || ''));
+      if (wantGz) {
+        const ck = filePath + ':' + data.length;
+        let c = gzCache.get(ck);
+        if (!c) { c = zlib.gzipSync(data, { level: 6 }); gzCache.set(ck, c); }
+        res.writeHead(200, { 'Content-Type': type, 'Content-Encoding': 'gzip', 'Content-Length': c.length,
+          'Cache-Control': 'no-store', 'Vary': 'Accept-Encoding' });
+        return res.end(c);
+      }
+      res.writeHead(200, { 'Content-Type': type, 'Content-Length': data.length, 'Cache-Control': 'no-store' });
       return res.end(data);
     }
     sendJson(res, 404, { error: 'not found' });

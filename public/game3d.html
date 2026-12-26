@@ -121,6 +121,24 @@ select,input{background:#0e1822;border:1px solid var(--line);color:var(--txt);bo
 #bossBar .bb-track{height:9px;background:rgba(10,16,24,.85);border:1px solid rgba(255,207,92,.55);border-radius:5px;overflow:hidden}
 #bossBar .bb-track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff7a5c,#ffcf5c);transition:width .15s}
 @media (orientation:portrait){#tipRotate{display:block}}
+@media (max-width:780px){
+  #top{gap:5px;flex-wrap:wrap}
+  #role{min-width:168px;padding:6px 8px}
+  #role .name{font-size:13px}
+  #top>button{padding:6px 7px;font-size:12px}
+  #drawer{width:min(300px,calc(100vw - 18px))}
+  #quest{max-width:160px;font-size:10px;top:86px}
+  #minimap{display:none}
+  #btns{grid-template-columns:repeat(3,52px);gap:6px}
+  #btns button{width:52px;height:52px;font-size:10px}
+  #joy{width:118px;height:118px}
+}
+@media (max-height:440px){#online{display:none}#quest{font-size:10px;max-width:170px}#note{display:none}}
+#onboard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,88vw);background:rgba(12,22,34,.96);
+  border:1px solid #ffcf5c;border-radius:14px;padding:18px 20px;z-index:9;display:none;box-shadow:0 0 40px rgba(255,200,80,.22)}
+#onboard h3{margin:0 0 8px;color:#ffcf5c;font-size:16px;letter-spacing:2px;text-align:center}
+#onboard p{margin:6px 0;color:#cfe8f8;font-size:13px;line-height:1.6}
+#onboard button{margin-top:12px;width:100%}
 </style>
 </head>
 <body>
@@ -177,6 +195,12 @@ select,input{background:#0e1822;border:1px solid var(--line);color:var(--txt);bo
   <button class="primary" id="revivePillBtn">用复活丹复活</button>
   <button id="respawnBtn" style="margin-left:8px">回城复活</button>
   <p style="font-size:11px;color:#9b8288;margin-top:8px">不掉落装备 · 8 秒后自动回城</p></div></div>
+<div id="onboard"><h3>快速上手</h3>
+  <p>① 左下摇杆 / WASD 移动，角色会自动攻击最近的怪。</p>
+  <p>② 靠近宝箱自动开，装备带随机词缀，打开「背包 · 养成」一键穿最强。</p>
+  <p>③ 经验攒满会自动升小境界；到第 9 层点角色面板的「渡劫」突破大境，之后三选一悟道改流派。</p>
+  <button class="primary" id="onboardOk">知道了，开始修仙</button>
+</div>
 <div id="perkModal"><div class="pm-card">
   <h3>悟 道 · 三 选 一</h3>
   <p>大境突破，天道降下三道机缘，择其一永世受用</p>
@@ -220,7 +244,9 @@ function meObj(){return state.players.find(p=>p.id===me);}
 
 // ---- 渲染器与光照 ----
 const renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const IS_MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+let prCap=IS_MOBILE?1.5:2;
+renderer.setPixelRatio(Math.min(devicePixelRatio,prCap));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -422,7 +448,11 @@ const setClsDesc=()=>{$('clsDesc').textContent=CLS_DESC[selCls]||'';};
 setClsDesc();
 [...$('clsBox').children].forEach(b=>b.onclick=()=>{selCls=b.dataset.c;[...$('clsBox').children].forEach(x=>x.classList.toggle('on',x===b));setClsDesc();});
 function getToken(){let t=localStorage.getItem(TOKEN_KEY);if(!t){t=crypto.randomUUID?crypto.randomUUID():('p'+Date.now()+Math.random().toString(36).slice(2));localStorage.setItem(TOKEN_KEY,t);}return t;}
-if(localStorage.getItem(TOKEN_KEY))$('loginTip').textContent='检测到本地存档 · 进入后自动恢复上次境界、装备与背包';
+if(localStorage.getItem(TOKEN_KEY)){
+  let t='检测到本地存档 · 进入后自动恢复上次境界、装备与背包';
+  try{const last=JSON.parse(localStorage.getItem('xiuxian_last')||'null');if(last&&last.realm)t=`欢迎回来 · 上次停在 ${last.realm} · 战力 ${last.power||0}`;}catch{}
+  $('loginTip').textContent=t;
+}
 function connect(){
   const proto=location.protocol==='https:'?'wss:':'ws:';
   ws=new WebSocket(proto+'//'+location.host);
@@ -437,7 +467,11 @@ setInterval(()=>{if(!ws||ws.readyState!==1){if($('login').style.display==='none'
 // ---- 消息处理 ----
 let hitTarget=null,hitFlash=0,pFacing=null;
 function onMsg(m){
-  if(m.t==='welcome'){me=m.id;cfg=m;if(m.restored)toast('存档已恢复，继续修行');}
+  if(m.t==='welcome'){
+    me=m.id;cfg=m;
+    if(m.restored){toast('存档已恢复，继续修行');}
+    if(!localStorage.getItem('xiuxian_onboarded')){$('onboard').style.display='block';}
+  }
   else if(m.t==='self'){
     self=m;
     if(m.offline&&!offlineShown&&!m.offline.claimed){offlineShown=true;showOffline(m.offline);}
@@ -655,6 +689,10 @@ function showOffline(o){
 }
 $('offClaim').onclick=()=>send({t:'claimOffline'});
 $('offClaim2').onclick=()=>send({t:'claimOffline',double:true});
+$('onboardOk').onclick=()=>{localStorage.setItem('xiuxian_onboarded','1');$('onboard').style.display='none';};
+// 记住上次进度，下次进登录页显示「欢迎回来」
+let lastSaveAt=0;
+function rememberProgress(){const p=meObj();if(!p||!cfg)return;try{localStorage.setItem('xiuxian_last',JSON.stringify({realm:cfg.realms[realmOf(p.level)]+(p.level%9+1)+'层',power:self?.power||0}));}catch{}}
 
 // ---- 抽屉 UI ----
 const TABS=[['bag','背包'],['equip','装备'],['alchemy','炼丹'],['shop','商店'],['task','任务'],['map','地图'],['rank','排行']];
@@ -779,7 +817,7 @@ $('drawerBody').onclick=e=>{
 };
 
 // ---- 主循环 ----
-let t=0,camInit=false,drawerCd=0,perfAcc=0,perfFrames=0,uiAcc=0,lastFrameMs=0;
+let t=0,camInit=false,drawerCd=0,perfAcc=0,perfFrames=0,uiAcc=0,lastFrameMs=0,lowFps=0,qualityStep=0;
 const camFocus=new THREE.Vector3();
 const SKILL_BTN={slash:'bSkill',whirl:'bWhirl',ult:'bUlt'};
 function updateSkillUi(){
@@ -806,14 +844,20 @@ function animate(){
   perfAcc+=realDt;perfFrames++;
   if(perfAcc>=.5){
     const info=renderer.info;
-    $('perf').textContent=`FPS ${Math.round(perfFrames/perfAcc)} · calls ${info.render.calls} · tris ${info.render.triangles} · geo ${info.memory.geometries}`;
-    globalThis.__perf={fps:Math.round(perfFrames/perfAcc),calls:info.render.calls,tris:info.render.triangles,geo:info.memory.geometries};
+    const fps=Math.round(perfFrames/perfAcc);
+    $('perf').textContent=`FPS ${fps} · calls ${info.render.calls} · tris ${info.render.triangles} · geo ${info.memory.geometries}`;
+    globalThis.__perf={fps,calls:info.render.calls,tris:info.render.triangles,geo:info.memory.geometries};
     perfAcc=0;perfFrames=0;
+    // 自适应画质：连续低帧 -> 先降像素比，再关阴影（保帧率优先）
+    if(fps<36)lowFps++;else lowFps=0;
+    if(lowFps>=2){lowFps=0;if(qualityStep===0){qualityStep=1;prCap=1;renderer.setPixelRatio(Math.min(devicePixelRatio,1));toast('已自动降低画质以保帧率');}
+      else if(qualityStep===1){qualityStep=2;renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}}
   }
   const dt=hitStop>0?realDt*.15:realDt;
   t+=dt;if(hitStop>0)hitStop=Math.max(0,hitStop-realDt);
   for(const id of ['slash','whirl','ult']) if(localCd[id]>0)localCd[id]=Math.max(0,localCd[id]-realDt*1000);
   uiAcc+=realDt;if(uiAcc>=.1){uiAcc=0;updateSkillUi();}
+  if(performance.now()-lastSaveAt>5000){lastSaveAt=performance.now();rememberProgress();}
   // 粒子
   for(let i=0;i<PART_N;i++){ if(partLife[i]>0){ partLife[i]-=realDt;
       if(partLife[i]<=0){ partPos[i*3+1]=-999; }
