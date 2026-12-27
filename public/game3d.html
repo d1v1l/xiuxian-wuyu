@@ -221,6 +221,8 @@ select,input{background:#0e1822;border:1px solid var(--line);color:var(--txt);bo
 <script type="module" src="./models-glb.js"></script>
 <script type="module">
 import * as THREE from './vendor/three.module.js';
+import { installI18n, isEN, tr } from './i18n-en.js';
+installI18n();   // ?lang=en 或英文浏览器 → 整个界面实时翻译
 const $=id=>document.getElementById(id);
 let ws,me=null,self=null,cfg=null,taskList=[],state={players:[],monsters:[],boxes:[],pets:[],event:null,aiText:'',now:Date.now()};
 let selCls='sword',auto=true,joy={x:0,y:0,active:false},keys={},toastTimer=null,attackT=0,hitStop=0,shake=0,hurtFlash=0,selfFlash=0;

@@ -408,6 +408,7 @@ function makeBoxManager(scene){
 
 // 3D 名字牌 / 血条
 function makeLabel(text,color){
+  if (globalThis.__tr) text = globalThis.__tr(text);
   const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
   x.clearRect(0,0,256,64);x.font='bold 22px sans-serif';x.textAlign='center';
   x.fillStyle='rgba(8,16,24,.65)';x.fillRect(18,6,220,26);
