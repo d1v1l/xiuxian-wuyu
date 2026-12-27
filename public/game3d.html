@@ -121,6 +121,20 @@ select,input{background:#0e1822;border:1px solid var(--line);color:var(--txt);bo
 #bossBar .bb-name{font-size:12px;color:#ffcf5c;text-align:center;text-shadow:0 1px 3px #000;margin-bottom:3px;letter-spacing:1px}
 #bossBar .bb-track{height:9px;background:rgba(10,16,24,.85);border:1px solid rgba(255,207,92,.55);border-radius:5px;overflow:hidden}
 #bossBar .bb-track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff7a5c,#ffcf5c);transition:width .15s}
+#lootCard{position:absolute;left:50%;top:22%;transform:translateX(-50%);min-width:260px;max-width:min(420px,86vw);
+  background:rgba(10,18,30,.96);border:2px solid #ffcf5c;border-radius:14px;padding:14px 20px;text-align:center;
+  box-shadow:0 0 42px rgba(255,207,92,.3),0 18px 50px rgba(0,0,0,.6);display:none;z-index:8;pointer-events:none}
+#lootCard.pop{animation:lcPop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes lcPop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+#lootCard .lc-rar{font-size:12px;letter-spacing:3px;font-weight:800}
+#lootCard .lc-name{font-size:20px;font-weight:800;margin:4px 0 6px;color:#fff}
+#lootCard .lc-aff{font-size:12px;color:#a9d4f2;line-height:1.6}
+#lootCard .lc-aff span{display:inline-block;background:rgba(127,216,255,.12);border:1px solid rgba(127,216,255,.28);
+  border-radius:6px;padding:1px 7px;margin:2px}
+#tribReady{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);display:none;z-index:6;
+  padding:12px 34px;font-size:16px;font-weight:800;letter-spacing:2px;border-radius:999px;
+  animation:trPulse 1.1s ease-in-out infinite}
+@keyframes trPulse{0%,100%{box-shadow:0 0 20px rgba(255,207,92,.35)}50%{box-shadow:0 0 42px rgba(255,207,92,.85)}}
 @media (orientation:portrait){#tipRotate{display:block}}
 @media (max-width:780px){
   #top{gap:5px;flex-wrap:wrap}
@@ -163,6 +177,8 @@ select,input{background:#0e1822;border:1px solid var(--line);color:var(--txt);bo
 <div id="combo"></div>
 <div id="announce"></div>
 <div id="bossBar"><div class="bb-name"></div><div class="bb-track"><i></i></div></div>
+<div id="lootCard"><div class="lc-rar"></div><div class="lc-name"></div><div class="lc-aff"></div></div>
+<button id="tribReady">⚡ 渡劫飞升</button>
 <div id="quest" class="hud panel"></div>
 <div id="toast" class="hud"></div>
 <div id="online" class="hud">在线 0</div><div id="perf">FPS -- · calls -- · tris --</div>
@@ -425,7 +441,7 @@ const dmgPool=new Map();
 function floatHit(tid,dmg,crit,wx,wy){
   const now=performance.now();
   let rec=dmgPool.get(tid);
-  if(rec&&now-rec.t<320&&rec.el&&rec.el.parentNode){
+  if(rec&&now-rec.t<180&&rec.el&&rec.el.parentNode){
     rec.total+=dmg;rec.t=now;rec.crit=rec.crit||crit;
     rec.el.textContent=(rec.crit?'暴击 ':'')+rec.total;rec.el.className='dmg '+(rec.crit?'critbig':'');
     const v=new THREE.Vector3(X(wx),1.9,Z(wy)).project(camera);
@@ -479,7 +495,15 @@ function onMsg(m){
     self=m;
     if(m.offline&&!offlineShown&&!m.offline.claimed){offlineShown=true;showOffline(m.offline);}
     if(m.perkOffer&&!perkOpen)showPerkOffer(m.perkOffer);
-    if(m.power){if(lastPower&&m.power>lastPower)floatText('战力 +'+fmtNum(m.power-lastPower),meObj()?.x||2400,meObj()?.y||1600,'crit');lastPower=m.power;}
+    if(m.power){const pw=m.power;
+      if(lastPower&&pw>lastPower){
+        floatText('战力 +'+fmtNum(pw-lastPower),meObj()?.x||2400,meObj()?.y||1600,'crit');
+        if(Math.floor(pw/1000)>Math.floor(lastPower/1000)&&pw>=1000){
+          const a=$('announce');a.textContent=`战力突破 ${fmtNum(Math.floor(pw/1000)*1000)}！`;a.style.display='block';sfx('legend');
+          clearTimeout(announceT);announceT=setTimeout(()=>a.style.display='none',2200);
+        }
+      }
+      lastPower=pw;}
   }
   else if(m.t==='perk'){
     perkOpen=false;$('perkModal').style.display='none';
@@ -509,7 +533,7 @@ function onMsg(m){
   }
   else if(m.t==='kill'){
     comboCount=m.combo;sfx(m.elite?'legend':'kill');
-    if(typeof m.x==='number')spawnBurst(m.x,m.y,m.elite?0xffcf5c:0xffb36b,m.elite?34:12);
+    if(typeof m.x==='number')spawnBurst(m.x,m.y,m.elite?0xffcf5c:0xffb36b,m.elite?50:22);
     // 击杀给大招充能
     if(localCd.ult>0)localCd.ult=Math.max(0,localCd.ult-400);
     const ce=$('combo');
@@ -560,6 +584,7 @@ function onMsg(m){
     sfx(rar==='legend'?'legend':rar==='epic'?'rare':rar==='rare'?'rare':'loot');
     const pp=meObj();
     if(pp&&rar!=='common')spawnBeam(pp.x,pp.y,col);
+    if(rar==='rare'||rar==='epic'||rar==='legend'){showLootCard(m.equip);shake=Math.max(shake,.25);}
   }
   else if(m.t==='capture')toast(m.ok?`捕获成功：${m.name} · 东方龙已出战`:`抓捕失败（成功率 ${m.chance}%）`);
   else if(m.t==='exp')floatText('+'+m.gained+' 经验',state.players.find(x=>x.id===me)?.x||2400,state.players.find(x=>x.id===me)?.y||1600,'');
@@ -574,6 +599,19 @@ function onMsg(m){
   else if(m.t==='map')toast('进入 '+m.name);
   else if(m.t==='pet')toast(m.active?'宠物出战（+10% 属性）':'宠物休整');
 }
+
+// ---- 爆装大卡（稀有及以上开箱弹出，制造「出货」瞬间） ----
+let lootCardTimer=null;
+function showLootCard(eq){
+  if(!eq)return;const el=$('lootCard');if(!el)return;
+  el.style.borderColor=eq.color||'#ffcf5c';
+  const rr=el.querySelector('.lc-rar');rr.textContent=eq.rarityName||'稀有';rr.style.color=eq.color||'#ffcf5c';
+  el.querySelector('.lc-name').textContent=eq.name+(eq.plus?' +'+eq.plus:'');
+  el.querySelector('.lc-aff').innerHTML=(eq.affixes||[]).map(a=>`<span>${a.name} +${Math.round(a.v*100)}%</span>`).join(' ');
+  el.style.display='block';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+  clearTimeout(lootCardTimer);lootCardTimer=setTimeout(()=>el.style.display='none',1600);
+}
+$('tribReady').onclick=()=>send({t:'tribulate'});
 
 // ---- 摇杆与键盘 ----
 const joyEl=$('joy'),knob=$('knob');
@@ -892,6 +930,7 @@ function animate(){
     $('rPower').textContent=`战力 ${fmtNum(self?.power||0)}`+((()=>{const n=Object.values(self?.perks||{}).reduce((a,b)=>a+b,0);return n?` · 悟道 ${n} 层`:'';})());
     $('rStat').textContent=`HP ${fmtNum(p.hp)}/${fmtNum(p.maxHp)} · 经验 ${fmtNum(p.exp)}/${fmtNum(next)} · 灵石 ${self?.lingshi||0} · 升级石 ${self?.upgradeStones||0}`;
     $('trib').style.display=(p.level%9===8&&p.exp>=next)?'block':'none';
+    $('tribReady').style.display=$('trib').style.display==='block'?'block':'none';
     $('online').textContent=`在线 ${state.players.length} · 怪 ${state.monsters.length} · 宝箱 ${state.boxes.length} · 灵石 ${self?.lingshi||0}`;
     if(state.event&&state.event.until>state.now){
       const sec=Math.max(0,Math.ceil((state.event.until-state.now)/1000));

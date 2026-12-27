@@ -423,7 +423,7 @@ function makePlayer(name, cls, ws, token) {
     activePill: null, pillUntil: 0,
     petId: null, petActive: false, petName: null, petRealm: 0,
     petX: 0, petY: 0,
-    atkCd: 0, skillCd: { slash: 0, whirl: 0, ult: 0 }, combo: 0, comboUntil: 0,
+    atkCd: 0, skillCd: { slash: 0, whirl: 0, ult: 0 }, combo: 0, comboUntil: 0, boxesOpened: 0,
     perks: {}, perkOffer: null, offline: null,
     task: freshTaskState(), createdAt: Date.now(),
   };
@@ -431,7 +431,7 @@ function makePlayer(name, cls, ws, token) {
   if (old) {
     for (const k of ['name','cls','exp','level','tribFail','materials','stones','upgradeStones','revivePills',
       'lingshi','bag','pills','equip','artifactLayer','artifactForm','petId','petActive','petName','petRealm','createdAt',
-      'perks','perkOffer'])
+      'perks','perkOffer','boxesOpened'])
       if (old[k] !== undefined) p[k] = old[k];
     p.task = { ...freshTaskState(), ...(old.task || {}) };
     p.level = clamp(p.level, 0, 161); p.exp = Math.max(expTotal(realmOf(p.level) * CFG.subLevels), p.exp);
@@ -664,7 +664,7 @@ function handleMessage(ws, msg) {
     if (subOf(p.level) < CFG.subLevels - 1) return wsSend(ws, { t:'err', msg:'小境界自动突破，仅大境圆满需渡劫' });
     if (p.exp < expTotal(next)) return wsSend(ws, { t:'err', msg:'经验不足，无法渡劫' });
     const g = realmOf(p.level);
-    const rate = clamp(CFG.tribulationStart + CFG.tribulationStep * g + CFG.tribulationFailBonus * p.tribFail, 30, 100);
+    const rate = g === 0 ? 100 : clamp(CFG.tribulationStart + CFG.tribulationStep * g + CFG.tribulationFailBonus * p.tribFail, 30, 100);
     const ok = Math.random() * 100 < rate;
     const bolts = 3 + Math.min(6, g);
     if (ok) {
@@ -697,7 +697,10 @@ function handleMessage(ws, msg) {
     const count = 1 + Math.floor(g / 3) + (b.rare ? 2 : 0);
     const mat = CFG.realms[g];
     p.materials[mat] = (p.materials[mat] || 0) + count;
-    const eq = makeEquipment(g, b.world ? 2 : b.rare ? 1 : 0);
+    // 前三箱保底高稀有度：让「开箱出货」在开局 60 秒内必然发生
+    const boost = p.boxesOpened < 3 ? 2 : (b.world ? 2 : b.rare ? 1 : 0);
+    p.boxesOpened = (p.boxesOpened || 0) + 1;
+    const eq = makeEquipment(g, boost);
     p.bag.push(eq);
     if (Math.random() < 0.35) p.stones[mat] = (p.stones[mat] || 0) + 1;
     if (Math.random() < 0.08) p.revivePills++;
@@ -971,7 +974,7 @@ function killMonster(m, killer, ws) {
       x: Math.round(m.x), y: Math.round(m.y),
       comboMul: +(1 + Math.min(CFG.combat.comboExpMax, killer.combo * CFG.combat.comboExpPerStack)).toFixed(2) });
   }
-  const rare = !!m.elite || Math.random() < 0.12;
+  const rare = !!m.elite || Math.random() < 0.20;
   for (const [pid, dmg] of Object.entries(m.damage)) {
     if (dmg / total < 0.05) continue;
     boxes.push({ id: uid('b'), map: m.map, x: m.x + rand(-18,18), y: m.y + rand(-18,18),

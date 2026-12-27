@@ -32,7 +32,7 @@
     { "id": "multi",    "name": "分身",     "desc": "普攻额外命中 1 目标", "k": "multi",   "v": 1 },
     { "id": "ultCd",    "name": "剑意",     "desc": "大招冷却 -20%",     "k": "ultCd",     "v": 0.20 }
   ],
-  "skillUnlock": { "slash": 0, "whirl": 5, "ult": 9 },
+  "skillUnlock": { "slash": 0, "whirl": 2, "ult": 5 },
   "offline": { "capMinutes": 240, "minMinutes": 1, "expPerMin": 0.5, "matPer10Min": 1, "lingshiPerMin": 2 },
   "combat": {
     "moveSpeed": 210,
@@ -52,8 +52,8 @@
     "comboWindowMs": 6000,
     "comboExpPerStack": 0.02,
     "comboExpMax": 0.5,
-    "baseCrit": 0.05,
-    "baseCritDmg": 1.5
+    "baseCrit": 0.12,
+    "baseCritDmg": 1.8
   },
   "skills": {
     "slash": { "name": "裂空斩", "cd": 4000, "mul": 2.2, "radius": 0, "key": "E", "desc": "单体爆发 2.2 倍" },
@@ -61,11 +61,11 @@
     "ult":   { "name": "万剑归宗", "cd": 30000, "mul": 5.0, "radius": 320, "key": "C", "desc": "清屏大招 5 倍" }
   },
   "rarities": [
-    { "id": "common",   "name": "凡品", "color": "#c9d6df", "weight": 50, "affixes": 0, "mul": 1.00 },
-    { "id": "uncommon", "name": "灵品", "color": "#5fd38d", "weight": 28, "affixes": 1, "mul": 1.05 },
-    { "id": "rare",     "name": "宝品", "color": "#5aa9ff", "weight": 14, "affixes": 2, "mul": 1.10 },
-    { "id": "epic",     "name": "仙品", "color": "#b98cff", "weight": 6,  "affixes": 3, "mul": 1.18 },
-    { "id": "legend",   "name": "神品", "color": "#ffcf5c", "weight": 2,  "affixes": 4, "mul": 1.28 }
+    { "id": "common",   "name": "凡品", "color": "#c9d6df", "weight": 35, "affixes": 0, "mul": 1.00 },
+    { "id": "uncommon", "name": "灵品", "color": "#5fd38d", "weight": 30, "affixes": 1, "mul": 1.05 },
+    { "id": "rare",     "name": "宝品", "color": "#5aa9ff", "weight": 20, "affixes": 2, "mul": 1.10 },
+    { "id": "epic",     "name": "仙品", "color": "#b98cff", "weight": 12,  "affixes": 3, "mul": 1.18 },
+    { "id": "legend",   "name": "神品", "color": "#ffcf5c", "weight": 3,  "affixes": 4, "mul": 1.28 }
   ],
   "affixes": [
     { "k": "atkPct",    "name": "攻击",   "min": 0.04, "max": 0.10, "score": 2.0 },
