@@ -11,13 +11,14 @@
   "subLevels": 9,
   "expBase": 100,
   "expRealmRatio": 1.45,
-  "expLevelMul": 2.4,
-  "expSubStep": 0.12,
+  "expLevelMul": 3.0,
+  "expSubStep": 0.18,
   "expRatio": 1.18,
   "tribulationStart": 95,
   "tribulationStep": -1,
   "tribulationFailBonus": 10,
-  "tribulationLossRatio": 0.2,
+  "tribulationLossRatio": 0,
+  "duel": { "ttlMs": 86400000, "max": 30, "rewardLingshi": 12, "rewardExp": 0.5 },
   "perks": [
     { "id": "atk",      "name": "剑心通明", "desc": "攻击 +12%",         "k": "atkPct",    "v": 0.12 },
     { "id": "crit",     "name": "天眼",     "desc": "暴击率 +6%",        "k": "crit",      "v": 0.06 },
@@ -33,7 +34,43 @@
     { "id": "ultCd",    "name": "剑意",     "desc": "大招冷却 -20%",     "k": "ultCd",     "v": 0.20 }
   ],
   "skillUnlock": { "slash": 0, "whirl": 2, "ult": 5 },
-  "offline": { "capMinutes": 240, "minMinutes": 1, "expPerMin": 0.5, "matPer10Min": 1, "lingshiPerMin": 2 },
+  "offline": { "capMinutes": 480, "minMinutes": 3, "expPerMin": 0.5, "matPer10Min": 1, "lingshiPerMin": 2 },
+  "rebirth": {
+    "expPerLife": 0.25,
+    "atkPerLife": 0.15,
+    "maxBonusLives": 10
+  },
+  "tower": {
+    "hpPerFloor": 0.22,
+    "atkPerFloor": 0.06,
+    "lingshiPerFloor": 10,
+    "stoneEveryFloors": 5
+  },
+  "raidBoss": {
+    "name": "混沌元祖·万劫魔主",
+    "map": 9,
+    "hp": 100000000,
+    "atkBase": 26,
+    "tiers": 10,
+    "tierLingshi": 120,
+    "tierStones": 2,
+    "ragePerTier": 0.12,
+    "dpsRatio": 0.03,
+    "minTierDamage": 500,
+    "topLingshi": [3000, 1800, 1000],
+    "respawnMs": 180000,
+    "maxAgeMs": 86400000
+  },
+  "worldBoss": {
+    "name": "太古妖王·饕餮",
+    "map": 0,
+    "baseHp": 600,
+    "hpPerRealm": 400,
+    "atkBase": 4,
+    "respawnMs": 180000,
+    "topLingshi": [60, 35, 20],
+    "topStones": 2
+  },
   "combat": {
     "moveSpeed": 210,
     "attackCdMs": 220,
@@ -41,8 +78,8 @@
     "knockback": 16,
     "hitStopMs": 55,
     "shake": 0.14,
-    "aggroRadius": 340,
-    "chaseSpeed": 72,
+    "aggroRadius": 520,
+    "chaseSpeed": 110,
     "wanderSpeed": 32,
     "attackRange": { "sword": 130, "mage": 230, "stone": 120, "team": 150 },
     "captureRange": 150,
@@ -55,6 +92,7 @@
     "baseCrit": 0.12,
     "baseCritDmg": 1.8
   },
+  "swordQi": { "perKill": 15, "perElite": 35, "passive": 3, "burstMul": 5, "burstRadius": 600, "perkEvery": 6 },
   "skills": {
     "slash": { "name": "裂空斩", "cd": 4000, "mul": 2.2, "radius": 0, "key": "E", "desc": "单体爆发 2.2 倍" },
     "whirl": { "name": "旋风斩", "cd": 8000, "mul": 1.8, "radius": 200, "key": "X", "desc": "范围 200 伤害 1.8 倍" },
@@ -92,7 +130,9 @@
     "4": { "main": "白玉天宫", "subs": ["云海仙阙", "蟠桃灵园", "星河法坛", "天兵校场"] },
     "5": { "main": "灵气中枢", "subs": ["复苏广场", "废弃街区", "异变医院", "结界塔"] },
     "6": { "main": "尸王王座", "subs": ["断桥残垣", "鬼火街巷", "封锁区", "腐化深井"] },
-    "7": { "main": "升石圣晶", "subs": ["青蓝晶簇", "星尘矿脉", "灵石泉眼", "淬炼法坛"] }
+    "7": { "main": "升石圣晶", "subs": ["青蓝晶簇", "星尘矿脉", "灵石泉眼", "淬炼法坛"] },
+    "8": { "main": "无尽劫塔", "subs": ["一层试炼台", "二层灵阶", "三层雷坛", "塔顶天门"] },
+    "9": { "main": "万劫魔渊祭坛", "subs": ["血月石碑", "魔焰裂隙", "封印锁链", "元祖骸骨"] }
   },
   "maps": [
     { "id": 0, "name": "原始丛林", "type": "main", "element": "木", "realms": [0,1,2], "theme": "#2f6b46", "desc": "灵雾林海、古木遗迹 · 炼气~结丹" },
@@ -100,9 +140,11 @@
     { "id": 2, "name": "归墟沧海", "type": "main", "element": "水", "realms": [5,6], "theme": "#256b7a", "desc": "浅海礁石、浮岛灵渊 · 炼虚~合体" },
     { "id": 3, "name": "万仞灵山", "type": "main", "element": "土", "realms": [7,8], "theme": "#3c6b5a", "desc": "孤峰道观、灵脉矿崖 · 大乘~渡劫" },
     { "id": 4, "name": "云海仙界", "type": "main", "element": "天", "realms": [9,10,11,12,13,14,15,16,17], "theme": "#8a9bb5", "desc": "白玉仙台、云海仙阙 · 散仙~混沌" },
-    { "id": 5, "name": "灵气复苏都市", "type": "dungeon", "minRealm": 3, "theme": "#3d5a80", "desc": "劫数副本 · 元婴解锁 · 高价值装备" },
-    { "id": 6, "name": "末日劫境", "type": "dungeon", "minRealm": 7, "theme": "#6b4c6b", "desc": "劫数副本 · 大乘解锁 · 鬼火凶兽" },
-    { "id": 7, "name": "升石秘境", "type": "secret", "realms": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17], "theme": "#5b4a8a", "desc": "全境界开放 · 专掉升级石", "upgradeStoneOnly": true }
+    { "id": 5, "name": "灵气复苏都市", "type": "dungeon", "minRealm": 0, "theme": "#3d5a80", "desc": "劫数副本 · 公测全境界开放 · 高价值装备" },
+    { "id": 6, "name": "末日劫境", "type": "dungeon", "minRealm": 0, "theme": "#6b4c6b", "desc": "劫数副本 · 公测全境界开放 · 鬼火凶兽" },
+    { "id": 7, "name": "升石秘境", "type": "secret", "realms": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17], "theme": "#5b4a8a", "desc": "全境界开放 · 专掉升级石", "upgradeStoneOnly": true },
+    { "id": 8, "name": "无尽劫塔", "type": "tower", "theme": "#7b4fa8", "desc": "逐层爬塔 · 每层灵石 · 每5层升级石与神品匣 · 全服层数榜" },
+    { "id": 9, "name": "万劫魔渊", "type": "raid", "theme": "#a83248", "desc": "全服共斩 · 1亿血混沌元祖 · 每破一档全员领奖 · 越打越狂暴" }
   ],
   "equipTiers": [
     { "tier": 0, "name": "低级", "color": "#e6edf3" },
@@ -172,5 +214,5 @@
   "eventDurationMs": 45000,
   "tickHz": 10,
   "boxTtlMs": 60000,
-  "save": { "offlineKeepMs": 1800000, "saveIntervalMs": 5000, "file": "data/saves.json" }
+  "save": { "offlineKeepMs": 1800000, "saveIntervalMs": 2000, "file": "data/saves.json" }
 }

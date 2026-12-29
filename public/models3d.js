@@ -417,8 +417,15 @@ function makeLabel(text,color){
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
   const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthTest:false}));
   s.scale.set(1.6,.4,1);
-  s.setHp=ratio=>{x.clearRect(18,40,220,8);x.fillStyle='rgba(255,255,255,.15)';x.fillRect(18,40,220,8);
-    x.fillStyle=ratio>.5?'#6ee7b7':ratio>.25?'#f0d38a':'#ff8b94';x.fillRect(18,40,220*Math.max(0,ratio),8);t.needsUpdate=true;};
+  // 血条量化到 5% 且仅在变化时重绘 CanvasTexture：每帧无条件 needsUpdate 会触发全实体纹理上传，是主要掉帧源
+  let lastHp=-1;
+  s.setHp=ratio=>{
+    const q=Math.round(Math.max(0,Math.min(1,ratio))*20)/20;
+    if(q===lastHp)return;
+    lastHp=q;
+    x.clearRect(18,40,220,8);x.fillStyle='rgba(255,255,255,.15)';x.fillRect(18,40,220,8);
+    x.fillStyle=q>.5?'#6ee7b7':q>.25?'#f0d38a':'#ff8b94';x.fillRect(18,40,220*q,8);t.needsUpdate=true;
+  };
   return s;
 }
 

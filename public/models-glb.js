@@ -175,12 +175,20 @@ function build(key, opt = {}) {
   pillar.position.y = 1.3; root.add(pillar);
 
   let walkW = 0, atkT = 0;
+  const baseInnerY = inner.position.y;
+  const hasAnim = !!(idle || walk);
   return {
     root, body: inner, glb: true, modelKey: key,
     flash(v) { for (const m of mats) { m.emissive.setHex(0xffffff); m.emissiveIntensity = v * 0.55; } },
     animate(t, moving, attackT, glowLv, dt) {
       const d = dt || 0.016;
       mixer.update(d);
+      // 静态网格（无骨骼动画）用轻量程序化呼吸/踏步/前倾兜底，避免变成纯静止雕塑
+      if (!hasAnim) {
+        inner.position.y = baseInnerY + (moving ? Math.abs(Math.sin(t * 9)) * 0.045 : Math.sin(t * 2.2) * 0.012);
+        inner.rotation.x = attackT > 0 ? -0.22 * Math.sin(attackT * Math.PI) : 0;
+        inner.rotation.z = moving ? Math.sin(t * 9) * 0.025 : 0;
+      }
       const target = moving ? 1 : 0;
       walkW += (target - walkW) * Math.min(1, d * 12);
       if (walk) walk.setEffectiveWeight(walkW);
